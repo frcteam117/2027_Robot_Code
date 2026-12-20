@@ -17,6 +17,8 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.util.Units;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 // import org.wpilib.wpilibj.Alert;
 // import org.wpilib.wpilibj.Alert.AlertType;
 import org.littletonrobotics.junction.Logger;
@@ -30,9 +32,9 @@ public class Module {
           TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
       constants;
 
-  // private final Alert driveDisconnectedAlert;
-  // private final Alert turnDisconnectedAlert;
-  // private final Alert turnEncoderDisconnectedAlert;
+  private final Alert driveDisconnectedAlert;
+  private final Alert turnDisconnectedAlert;
+  private final Alert turnEncoderDisconnectedAlert;
   private SwerveModulePosition[] odometryPositions = new SwerveModulePosition[] {};
 
   public Module(
@@ -43,17 +45,21 @@ public class Module {
     this.io = io;
     this.index = index;
     this.constants = constants;
-    // driveDisconnectedAlert =
-    //     new Alert(
-    //         "Disconnected drive motor on module " + Integer.toString(index) + ".",
-    //         Level.HIGH);
-    // turnDisconnectedAlert =
-    //     new Alert(
-    //         "Disconnected turn motor on module " + Integer.toString(index) + ".", Level.HIGH);
-    // turnEncoderDisconnectedAlert =
-    //     new Alert(
-    //         "Disconnected turn encoder on module " + Integer.toString(index) + ".",
-    //         Level.HIGH);
+
+    driveDisconnectedAlert =
+        new Alert(
+          "drive"+Integer.toString(index)+"DisconnectedAlert",
+            "Disconnected drive motor on module " + Integer.toString(index) + ".",
+            Level.HIGH);
+    turnDisconnectedAlert =
+        new Alert(
+          "turn"+Integer.toString(index)+"DisconnectedAlert",
+            "Disconnected turn motor on module " + Integer.toString(index) + ".", Level.HIGH);
+    turnEncoderDisconnectedAlert =
+        new Alert(
+          "turn"+Integer.toString(index)+"EncoderDisconnectedAlert",
+            "Disconnected turn encoder on module " + Integer.toString(index) + ".",
+            Level.HIGH);
   }
 
   public void periodic() {
@@ -75,9 +81,9 @@ public class Module {
     }
 
     // Update alerts
-    // driveDisconnectedAlert.set(!inputs.driveConnected);
-    // turnDisconnectedAlert.set(!inputs.turnConnected);
-    // turnEncoderDisconnectedAlert.set(!inputs.turnEncoderConnected);
+    driveDisconnectedAlert.set(!inputs.driveConnected);
+    turnDisconnectedAlert.set(!inputs.turnConnected);
+    turnEncoderDisconnectedAlert.set(!inputs.turnEncoderConnected);
   }
 
   /** Runs the module with the specified setpoint state. Mutates the state to optimize it. */

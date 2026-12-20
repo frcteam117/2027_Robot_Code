@@ -103,9 +103,9 @@ public class RobotContainer {
                 new VisionIOPhotonVision(
                     VisionConstants.camera0Name, VisionConstants.robotToCamera0),
                 new VisionIOPhotonVision(
-                    VisionConstants.camera1Name, VisionConstants.robotToCamera1)//,
-                // new VisionIOPhotonVision(
-                //     VisionConstants.camera2Name, VisionConstants.robotToCamera2)
+                    VisionConstants.camera1Name, VisionConstants.robotToCamera1),
+                new VisionIOPhotonVision(
+                    VisionConstants.camera2Name, VisionConstants.robotToCamera2)
                     );
 
         range = new RangeSubsystem(new RangeIOCanRange());
@@ -148,9 +148,9 @@ public class RobotContainer {
                 new VisionIOPhotonVisionSim(
                     VisionConstants.camera0Name, VisionConstants.robotToCamera0, drive::getPose),
                 new VisionIOPhotonVisionSim(
-                    VisionConstants.camera1Name, VisionConstants.robotToCamera1, drive::getPose)//,
-                // new VisionIOPhotonVisionSim(
-                //     VisionConstants.camera2Name, VisionConstants.robotToCamera2, drive::getPose)
+                    VisionConstants.camera1Name, VisionConstants.robotToCamera1, drive::getPose),
+                new VisionIOPhotonVisionSim(
+                    VisionConstants.camera2Name, VisionConstants.robotToCamera2, drive::getPose)
                 );
         range = null;
 
@@ -179,8 +179,6 @@ public class RobotContainer {
         claw = new ClawSubsystem(new ClawIO() {});
         soup = new SuperstructureSubsystem(new ElevatorIO() {}, new ArmIO() {}, new WristIO() {});
 
-        // elevator = new ElevatorSubsystem(new ElevatorIO() {});
-        // elevator = new ElevatorSubsystem(new ElevatorIO() {});
         break;
     }
     //

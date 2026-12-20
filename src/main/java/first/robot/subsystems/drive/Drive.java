@@ -115,7 +115,7 @@ public class Drive extends SubsystemBase {
   
   private final SysIdRoutine sysId;
   private final Alert gyroDisconnectedAlert = 
-      new Alert("criticalFault", 
+      new Alert("gyroDisconnectedAlert", 
       "Disconnected gyro, using kinematics as fallback.", 
       Level.HIGH);
   
@@ -251,7 +251,7 @@ public class Drive extends SubsystemBase {
     }
 
     // Update gyro alert
-    //gyroDisconnectedAlert.set(!gyroInputs.connected && Constants.currentMode != Mode.SIM);
+    gyroDisconnectedAlert.set(!gyroInputs.connected && Constants.currentMode != Mode.SIM);
   }
 
   public static void resetOdometry(Drive drive) {
