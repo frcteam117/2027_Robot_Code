@@ -1,6 +1,6 @@
 package first.robot.subsystems.elevatorSuperstructure.arm;
 
-import frc.robot.subsystems.elevatorSuperstructure.arm.ArmIO.ArmInputs;
+import first.robot.subsystems.elevatorSuperstructure.arm.ArmIO.ArmInputs;
 import org.littletonrobotics.junction.Logger;
 
 public class ArmSubsystem {

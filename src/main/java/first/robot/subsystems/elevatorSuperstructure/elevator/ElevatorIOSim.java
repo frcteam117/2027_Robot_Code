@@ -36,9 +36,9 @@ public class ElevatorIOSim implements ElevatorIO {
       new DCMotorSim(
           Models.elevatorFromPhysicalConstants(
               DCMotor.getKrakenX60Foc(1),
-              ElevatorConstants.mechanism_mass,
-              ElevatorConstants.mechanism_radius,
-              ElevatorConstants.gear_ratio),
+              ElevatorConstants.mechanismMass,
+              ElevatorConstants.mechanismPulleyRadius,
+              ElevatorConstants.gearRatio),
           DCMotor.getKrakenX60Foc(1));
 
   // TalonFXSimState rightTalonFXSim;// = leaderTalon.getSimState();
@@ -117,9 +117,9 @@ public class ElevatorIOSim implements ElevatorIO {
     // note that this is rotor position/velocity (before gear ratio), but
     // DCMotorSim returns mechanism position/velocity (after gear ratio)
     talonFXSim.setRawRotorPosition(
-        talonSimModel.getAngularPosition() * (ElevatorConstants.gear_ratio));
+        talonSimModel.getAngularPosition() * (ElevatorConstants.gearRatio));
     talonFXSim.setRotorVelocity(
-        talonSimModel.getAngularVelocity() * (ElevatorConstants.gear_ratio));
+        talonSimModel.getAngularVelocity() * (ElevatorConstants.gearRatio));
   }
 
   //   @Override

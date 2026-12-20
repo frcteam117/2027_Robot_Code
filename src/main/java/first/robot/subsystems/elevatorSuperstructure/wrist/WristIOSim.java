@@ -9,23 +9,23 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.sim.ChassisReference;
 import com.ctre.phoenix6.sim.TalonFXSimState;
 import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.system.LinearSystemId;
+import org.wpilib.math.system.Models;
 import org.wpilib.system.RobotController;
 import org.wpilib.system.Timer;
 import org.wpilib.simulation.DCMotorSim;
-import frc.robot.TunerConstants;
+import first.robot.generated.TunerConstants;
 
 public class WristIOSim implements WristIO {
   private final TalonFX talon;
 
   private final DCMotorSim talonSimModel =
       new DCMotorSim(
-          LinearSystemId.createDCMotorSystem(
-              DCMotor.getKrakenX60Foc(1), WristConstants.mechanismMOI, WristConstants.gear_ratio),
+          Models.singleJointedArmFromPhysicalConstants(
+              DCMotor.getKrakenX60Foc(1), WristConstants.mechanismMOI, WristConstants.gearRatio),
           DCMotor.getKrakenX60Foc(1));
 
   public WristIOSim() {
-    talon = new TalonFX(WristConstants.CANID, TunerConstants.kCANBus);
+    talon = new TalonFX(WristConstants.CANID, TunerConstants.kCANBus1);
     talon.getConfigurator().apply(WristConstants.talonFXConfigs);
     var talonFXSim = talon.getSimState();
     talonFXSim.Orientation = ChassisReference.CounterClockwise_Positive;
@@ -38,13 +38,13 @@ public class WristIOSim implements WristIO {
     var talonSimModel = getTalonSimModel();
 
     inputs.connected = true;
-    inputs.positionRotations = talonSimModel.getAngularPosition().in(Rotations);
+    inputs.positionRotations = talonSimModel.getAngularPosition() / (Math.PI * 2); // convert radians -> rotations
     // this is in RPS, is RPM better?
     inputs.velocityRotationsPerSec =
-        talonSimModel.getAngularVelocityRPM() / 60; // convert RPM -> RPS
+        talonSimModel.getAngularVelocity() / (Math.PI * 2); // convert radians/s -> rotations/s
     // the interwebs says appliedVolts is the same as InputVoltage here, i hope it's right
     inputs.appliedVolts = talonSimModel.getInputVoltage();
-    inputs.currentAmps = Math.abs(talonSimModel.getCurrentDrawAmps());
+    inputs.currentAmps = Math.abs(talonSimModel.getCurrentDraw());
     inputs.odometryTimestamps = new double[] {Timer.getTimestamp()};
     inputs.odometryPositionsRotations = new double[] {inputs.positionRotations};
     //
@@ -73,9 +73,9 @@ public class WristIOSim implements WristIO {
     // note that this is rotor position/velocity (before gear ratio), but
     // DCMotorSim returns mechanism position/velocity (after gear ratio)
     talonFXSim.setRawRotorPosition(
-        talonSimModel.getAngularPosition().times(WristConstants.gear_ratio));
+        talonSimModel.getAngularPosition() * (WristConstants.gearRatio));
     talonFXSim.setRotorVelocity(
-        talonSimModel.getAngularVelocity().times(WristConstants.gear_ratio));
+        talonSimModel.getAngularVelocity() * (WristConstants.gearRatio));
   }
 
   //   @Override

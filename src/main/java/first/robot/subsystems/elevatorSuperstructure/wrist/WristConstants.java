@@ -6,7 +6,7 @@ import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 
 public class WristConstants {
   public static final int CANID = 19;
-  public static final double gear_ratio = 3;
+  public static final double gearRatio = 3;
   public static final String tuningPrefix = "/Tuning/";
   public static final double topRotations = 1;
   public static final double midRotations =
@@ -55,7 +55,7 @@ public class WristConstants {
 
     var feedbackConfigs = talonFXConfigs.Feedback;
     feedbackConfigs.SensorToMechanismRatio =
-        gear_ratio; // to fix the mechanism rotations conversion issue :)
+        gearRatio; // to fix the mechanism rotations conversion issue :)
     // System.out.println("ABCDEFG " + talonFXConfigs.Slot0.kS);
 
     var motionMagicConfigs = talonFXConfigs.MotionMagic;

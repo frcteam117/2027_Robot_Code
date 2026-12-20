@@ -21,7 +21,7 @@ public class ArmIOSim implements ArmIO {
   private final DCMotorSim talonSimModel =
       new DCMotorSim(
           Models.singleJointedArmFromPhysicalConstants(
-              DCMotor.getKrakenX60Foc(1), ArmConstants.mechanismMOI, ArmConstants.gear_ratio),
+              DCMotor.getKrakenX60Foc(1), ArmConstants.mechanismMOI, ArmConstants.gearRatio),
           DCMotor.getKrakenX60Foc(1));
 
   public ArmIOSim() {
@@ -73,8 +73,8 @@ public class ArmIOSim implements ArmIO {
     // note that this is rotor position/velocity (before gear ratio), but
     // DCMotorSim returns mechanism position/velocity (after gear ratio)
     talonFXSim.setRawRotorPosition(
-        talonSimModel.getAngularPosition() * (ArmConstants.gear_ratio));
-    talonFXSim.setRotorVelocity(talonSimModel.getAngularVelocity() * (ArmConstants.gear_ratio));
+        talonSimModel.getAngularPosition() * (ArmConstants.gearRatio));
+    talonFXSim.setRotorVelocity(talonSimModel.getAngularVelocity() * (ArmConstants.gearRatio));
   }
 
   //   @Override

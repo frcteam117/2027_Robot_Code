@@ -10,10 +10,15 @@ package first.robot;
 import com.pathplanner.lib.auto.AutoBuilder;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.tunable.Selectable;
 import org.wpilib.driverstation.GenericHID;
 import org.wpilib.driverstation.XboxController;
+
+import java.nio.channels.SelectableChannel;
+
 import org.wpilib.command2.Command;
 import org.wpilib.command2.Commands;
+import org.wpilib.command2.button.CommandGenericHID;
 import org.wpilib.command2.button.CommandNiDsPS5Controller;
 import org.wpilib.command2.sysid.SysIdRoutine;
 import first.robot.commands.DriveCommands;
@@ -72,9 +77,11 @@ public class RobotContainer {
 
   // Controller
   private final CommandNiDsPS5Controller controller = new CommandNiDsPS5Controller(0);
+  // TODO: Test if this actually works getting the dpad from the controller
+  private final CommandGenericHID dpad = new CommandGenericHID(0);
 
   // Dashboard inputs
-  private final LoggedDashboardChooser<Command> autoChooser;
+  private final Selectable<Command> autoChooser;
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
@@ -176,6 +183,25 @@ public class RobotContainer {
         // elevator = new ElevatorSubsystem(new ElevatorIO() {});
         break;
     }
+    //
+    autoChooser = AutoBuilder.buildAutoChooser();
+
+    // Set up SysId routines
+    autoChooser.add(
+        "Drive Wheel Radius Characterization", DriveCommands.wheelRadiusCharacterization(drive));
+    autoChooser.add(
+        "Drive Simple FF Characterization", DriveCommands.feedforwardCharacterization(drive));
+    autoChooser.add(
+        "Drive SysId (Quasistatic Forward)",
+        drive.sysIdQuasistatic(SysIdRoutine.Direction.FORWARD));
+    autoChooser.add(
+        "Drive SysId (Quasistatic Reverse)",
+        drive.sysIdQuasistatic(SysIdRoutine.Direction.REVERSE));
+    autoChooser.add(
+        "Drive SysId (Dynamic Forward)", drive.sysIdDynamic(SysIdRoutine.Direction.FORWARD));
+    autoChooser.add(
+        "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.REVERSE));
+
     // Configure the button bindings
     configureButtonBindings();
   }
@@ -216,19 +242,19 @@ public class RobotContainer {
             Commands.runOnce(
                     () ->
                         drive.setPose(
-                            new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
+                            new Pose2d(drive.getPose().getTranslation(), Rotation2d.ZERO)),
                     drive)
                 .ignoringDisable(true));
 
-    controller.povLeft().whileTrue(claw.runForward(claw));
-    controller.povUp().whileTrue(soup.ElevatorTop(soup));
-    controller.povRight().whileTrue(soup.ElevatorMid(soup));
-    controller.povDown().whileTrue(soup.ElevatorBottom(soup));
+    dpad.povLeft().whileTrue(claw.runForward(claw));
+    dpad.povUp().whileTrue(soup.ElevatorTop(soup));
+    dpad.povRight().whileTrue(soup.ElevatorMid(soup));
+    dpad.povDown().whileTrue(soup.ElevatorBottom(soup));
 
     // 2,4,6
-    controller.povUpRight().whileTrue(soup.ArmDown(soup));
-    controller.povDownRight().whileTrue(soup.ArmMid(soup));
-    controller.povDownLeft().whileTrue(soup.ArmUp(soup));
+    dpad.povUpRight().whileTrue(soup.ArmDown(soup));
+    dpad.povDownRight().whileTrue(soup.ArmMid(soup));
+    dpad.povDownLeft().whileTrue(soup.ArmUp(soup));
     // 1,3,5
     controller.triangle().whileTrue(soup.WristMid(soup));
     controller.square().whileTrue(soup.WristDown(soup));
@@ -241,6 +267,6 @@ public class RobotContainer {
    * @return the command to run in autonomous
    */
   public Command getAutonomousCommand() {
-    return autoChooser.get();
+    return autoChooser.getSelected();
   }
 }

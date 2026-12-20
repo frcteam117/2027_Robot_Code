@@ -16,8 +16,6 @@ import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import com.pathplanner.lib.pathfinding.Pathfinding;
 import com.pathplanner.lib.util.PathPlannerLogging;
-// import org.wpilib.hardware.hal.FRCNetComm.tInstances;
-// import org.wpilib.hardware.hal.FRCNetComm.tResourceType;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.math.linalg.Matrix;
 import org.wpilib.math.controller.ProfiledPIDController;
@@ -37,18 +35,21 @@ import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.system.Timer;
-// import org.wpilib.util.Alert.*;
-// import org.wpilib.util.Alert.AlertType;
+import org.wpilib.util.Alert.*;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
+import org.wpilib.command2.Command;
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchType;
 import org.wpilib.driverstation.DriverStationErrors;
-import org.wpilib.driverstation.RobotState;
-import org.wpilib.driverstation.MatchState;
-import org.wpilib.driverstation.Alliance;
-// import org.wpilib.wpilibj2.command.sysid.SysIdRoutine;
+// import org.wpilib.driverstation.RobotState;
+// import org.wpilib.driverstation.MatchState;
+// import org.wpilib.driverstation.Alliance;
+import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.command2.sysid.*;
 import first.robot.Constants;
 import first.robot.Constants.Mode;
 import first.robot.generated.TunerConstants;
@@ -112,10 +113,12 @@ public class Drive extends SubsystemBase {
   private final GyroIOInputsAutoLogged gyroInputs = new GyroIOInputsAutoLogged();
   private final Module[] modules = new Module[4]; // FL, FR, BL, BR
   
-  // private final SysIdRoutine sysId;
-  // private final Alert gyroDisconnectedAlert =
-  //     new Alert("Disconnected gyro, using kinematics as fallback.", Level.HIGH);
-
+  private final SysIdRoutine sysId;
+  private final Alert gyroDisconnectedAlert = 
+      new Alert("criticalFault", 
+      "Disconnected gyro, using kinematics as fallback.", 
+      Level.HIGH);
+  
   private SwerveDriveKinematics kinematics = new SwerveDriveKinematics(getModuleTranslations());
   private Rotation2d rawGyroRotation = Rotation2d.ZERO;
   private SwerveModulePosition[] lastModulePositions = // For delta tracking
@@ -152,36 +155,36 @@ public class Drive extends SubsystemBase {
     PhoenixOdometryThread.getInstance().start();
 
     // Configure AutoBuilder for PathPlanner
-    // AutoBuilder.configure(
-    //     this::getPose,
-    //     this::setPose,
-    //     this::getChassisVelocities,
-    //     this::runVelocity,
-    //     new PPHolonomicDriveController(
-    //         new PIDConstants(7.0, 0.0, 0.0), new PIDConstants(10, 0.0, 0.6)),
-    //     PP_CONFIG,
-    //     () -> MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED,
-    //     this);
-    // Pathfinding.setPathfinder(new LocalADStarAK());
-    // PathPlannerLogging.setLogActivePathCallback(
-    //     (activePath) -> {
-    //       Logger.recordOutput("Odometry/Trajectory", activePath.toArray(new Pose2d[0]));
-    //     });
-    // PathPlannerLogging.setLogTargetPoseCallback(
-    //     (targetPose) -> {
-    //       Logger.recordOutput("Odometry/TrajectorySetpoint", targetPose);
-    //     });
+    AutoBuilder.configure(
+        this::getPose,
+        this::setPose,
+        this::getChassisVelocities,
+        this::runVelocity,
+        new PPHolonomicDriveController(
+            new PIDConstants(7.0, 0.0, 0.0), new PIDConstants(10, 0.0, 0.6)),
+        PP_CONFIG,
+        () -> MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED,
+        this);
+    Pathfinding.setPathfinder(new LocalADStarAK());
+    PathPlannerLogging.setLogActivePathCallback(
+        (activePath) -> {
+          Logger.recordOutput("Odometry/Trajectory", activePath.toArray(new Pose2d[0]));
+        });
+    PathPlannerLogging.setLogTargetPoseCallback(
+        (targetPose) -> {
+          Logger.recordOutput("Odometry/TrajectorySetpoint", targetPose);
+        });
 
-  //   Configure SysId
-  //   sysId =
-  //       new SysIdRoutine(
-  //           new SysIdRoutine.Config(
-  //               null,
-  //               null,
-  //               null,
-  //               (state) -> Logger.recordOutput("Drive/SysIdState", state.toString())),
-  //           new SysIdRoutine.Mechanism(
-  //               (voltage) -> runCharacterization(voltage.in(Volts)), null, this));
+    // Configure
+    sysId =
+        new SysIdRoutine(
+            new SysIdRoutine.Config(
+                null,
+                null,
+                null,
+                (state) -> Logger.recordOutput("Drive/SysIdState", state.toString())),
+            new SysIdRoutine.Mechanism(
+                (voltage) -> runCharacterization(voltage.in(Volts)), null, this));
   }
 
   @Override
@@ -201,16 +204,14 @@ public class Drive extends SubsystemBase {
       }
     }
 
-    // Log current commands requiring Drive mechanism
-    // clearing the running commands (in case fewer are running now than last loop)
-    List<Command> runningCommands = this.getRunningCommands();
-    for (int i = 0; i < 4; i++) {
-      Logger.recordOutput("Drive/RunningCommand_"+i,"N/A");
-    }
+    // Log current command requiring Drive mechanism
+    // TODO: Update with new command logging telemetry!!!!!
+    Command currentCommand = this.getCurrentCommand();
+    Logger.recordOutput("Drive/CurrentCommand", currentCommand.getName());
 
-    for (Command cmd : runningCommands) {
-      Logger.recordOutput("Drive/RunningCommand_"+runningCommands.indexOf(cmd),cmd.name());
-    }
+    // for (Command cmd : runningCommands) {
+    //   Logger.recordOutput("Drive/RunningCommand_"+runningCommands.indexOf(cmd),cmd.name());
+    // }
 
     // Log empty setpoint states when disabled
     if (RobotState.isDisabled()) {
@@ -309,16 +310,16 @@ public class Drive extends SubsystemBase {
   }
 
   // /** Returns a command to run a quasistatic test in the specified direction. */
-  // public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {
-  //   return run(() -> runCharacterization(0.0))
-  //       .withTimeout(1.0)
-  //       .andThen(sysId.quasistatic(direction));
-  // }
+  public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {
+    return run(() -> runCharacterization(0.0))
+        .withTimeout(1.0)
+        .andThen(sysId.quasistatic(direction));
+  }
 
-  // /** Returns a command to run a dynamic test in the specified direction. */
-  // public Command sysIdDynamic(SysIdRoutine.Direction direction) {
-  //   return run(() -> runCharacterization(0.0)).withTimeout(1.0).andThen(sysId.dynamic(direction));
-  // }
+  /** Returns a command to run a dynamic test in the specified direction. */
+  public Command sysIdDynamic(SysIdRoutine.Direction direction) {
+    return run(() -> runCharacterization(0.0)).withTimeout(1.0).andThen(sysId.dynamic(direction));
+  }
 
   /** Returns the module states (turn angles and drive velocities) for all of the modules. */
   @AutoLogOutput(key = "SwerveStates/Measured")

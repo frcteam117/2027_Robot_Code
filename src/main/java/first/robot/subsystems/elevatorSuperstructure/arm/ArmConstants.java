@@ -9,7 +9,7 @@ import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 
 public class ArmConstants {
   public static final int CANID = 17;
-  public static final double gear_ratio = 3.0;
+  public static final double gearRatio = 3.0;
   public static final String tuningPrefix = "/YAI/";
   public static final double topRotations = 1.0;
   public static final double midRotations =
@@ -53,7 +53,7 @@ public class ArmConstants {
 
     var feedbackConfigs = talonFXConfigs.Feedback;
     feedbackConfigs.SensorToMechanismRatio =
-        ArmConstants.gear_ratio; // to fix the mechanism rotations conversion issue :)
+        ArmConstants.gearRatio; // to fix the mechanism rotations conversion issue :)
     // System.out.println("ABCDEFG " + talonFXConfigs.Slot0.kS);
 
     var motionMagicConfigs = talonFXConfigs.MotionMagic;

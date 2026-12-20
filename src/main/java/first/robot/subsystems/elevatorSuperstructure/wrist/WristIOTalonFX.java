@@ -4,13 +4,13 @@ import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import org.wpilib.system.Timer;
-import frc.robot.TunerConstants;
+import first.robot.generated.TunerConstants;
 
 public class WristIOTalonFX implements WristIO {
   private final TalonFX talon;
 
   public WristIOTalonFX() {
-    talon = new TalonFX(WristConstants.CANID, TunerConstants.kCANBus);
+    talon = new TalonFX(WristConstants.CANID, TunerConstants.kCANBus1);
     talon.getConfigurator().apply(WristConstants.talonFXConfigs);
   }
 

@@ -11,7 +11,11 @@ public class ElevatorConstants {
   public static final int midRotations = 50; // these 3 are in mechanism rotations (NOT geared up)
   public static final int bottomRotations = 0;
 
-  public static final double gear_ratio =
+  // TODO: fix with actual numbers
+  public static final double mechanismMass = 5; // in kg
+  public static final double mechanismPulleyRadius = 0.05; // in m
+
+  public static final double gearRatio =
       9.0; // TODO: change, and add rads -> mps conversion to elevator inputs
   public static final double mechanismMOI = 0.005; // the carriage mass in kg * pulley radius^2
 
@@ -32,7 +36,7 @@ public class ElevatorConstants {
 
     var feedbackConfigs = talonFXConfigs.Feedback;
     feedbackConfigs.SensorToMechanismRatio =
-        ElevatorConstants.gear_ratio; // to fix the mechanism rotations conversion issue :)
+        ElevatorConstants.gearRatio; // to fix the mechanism rotations conversion issue :)
     // System.out.println("ABCDEFG " + talonFXConfigs.Slot0.kS);
 
     var motionMagicConfigs = talonFXConfigs.MotionMagic;

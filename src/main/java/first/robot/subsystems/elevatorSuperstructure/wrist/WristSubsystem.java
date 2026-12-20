@@ -1,6 +1,6 @@
 package first.robot.subsystems.elevatorSuperstructure.wrist;
 
-import frc.robot.subsystems.elevatorSuperstructure.wrist.WristIO.WristInputs;
+import first.robot.subsystems.elevatorSuperstructure.wrist.WristIO.WristInputs;
 import org.littletonrobotics.junction.Logger;
 
 public class WristSubsystem {

@@ -26,7 +26,7 @@ import org.wpilib.driverstation.Alliance;
 import org.wpilib.system.Timer;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.Commands;
-import frc.robot.subsystems.drive.Drive;
+import first.robot.subsystems.drive.Drive;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.LinkedList;
@@ -56,8 +56,8 @@ public class DriveCommands {
     linearMagnitude = linearMagnitude * linearMagnitude;
 
     // Return new linear velocity
-    return new Pose2d(Translation2d.kZero, linearDirection)
-        .transformBy(new Transform2d(linearMagnitude, 0.0, Rotation2d.kZero))
+    return new Pose2d(Translation2d.ZERO, linearDirection)
+        .transformBy(new Transform2d(linearMagnitude, 0.0, Rotation2d.ZERO))
         .getTranslation();
   }
 
@@ -91,8 +91,7 @@ public class DriveCommands {
               MatchState.getAlliance().isPresent()
                   && MatchState.getAlliance().get() == Alliance.RED;
           drive.runVelocity(
-              ChassisVelocities.fromFieldRelativeSpeeds(
-                  speeds,
+              speeds.toRobotRelative(
                   isFlipped
                       ? drive.getRotation().plus(new Rotation2d(Math.PI))
                       : drive.getRotation()));
@@ -142,8 +141,7 @@ public class DriveCommands {
                   MatchState.getAlliance().isPresent()
                       && MatchState.getAlliance().get() == Alliance.RED;
               drive.runVelocity(
-                  ChassisVelocities.fromFieldRelativeSpeeds(
-                      speeds,
+                      speeds.toRobotRelative(
                       isFlipped
                           ? drive.getRotation().plus(new Rotation2d(Math.PI))
                           : drive.getRotation()));
@@ -288,7 +286,7 @@ public class DriveCommands {
 
   private static class WheelRadiusCharacterizationState {
     double[] positions = new double[4];
-    Rotation2d lastAngle = Rotation2d.kZero;
+    Rotation2d lastAngle = Rotation2d.ZERO;
     double gyroDelta = 0.0;
   }
 }
