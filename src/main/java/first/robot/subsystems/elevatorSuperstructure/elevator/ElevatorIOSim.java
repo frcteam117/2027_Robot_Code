@@ -102,17 +102,9 @@ public class ElevatorIOSim implements ElevatorIO {
     // using WPILib's DCMotorSim class for physics simulation
     // TODO: add hardstops to non sim IO
     // also is this a good way to do the voltage? idk
-    if (inputs.positionRotations > ElevatorConstants.topRotations) {
-      inputs.positionRotations = ElevatorConstants.topRotations;
-      talonSimModel.setInputVoltage(0);
-    } else if (inputs.positionRotations < ElevatorConstants.bottomRotations) {
-      inputs.positionRotations = ElevatorConstants.bottomRotations;
-      talonSimModel.setInputVoltage(0);
-    } else {
-      talonSimModel.setInputVoltage(motorVoltage);
-    }
-    talonSimModel.update(0.020); // assume 20 ms loop time
-
+    talonSimModel.setInputVoltage(motorVoltage);
+    // }
+    talonSimModel.update(0.020);
     // apply the new rotor position and velocity to the TalonFX;
     // note that this is rotor position/velocity (before gear ratio), but
     // DCMotorSim returns mechanism position/velocity (after gear ratio)
@@ -151,6 +143,11 @@ public class ElevatorIOSim implements ElevatorIO {
 
   public DCMotorSim getTalonSimModel() {
     return talonSimModel;
+  }
+
+  @Override
+  public void updateConfig() {
+    leaderTalon.getConfigurator().apply(ElevatorConstants.talonFXConfigs);
   }
 }
 // TODO: ask for help on the sim part, this IO structure isnt one im familiar

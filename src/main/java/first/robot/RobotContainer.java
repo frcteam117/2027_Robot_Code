@@ -73,7 +73,7 @@ public class RobotContainer {
   private final RangeSubsystem range;
   // private final ElevatorSubsystem elevator;
   private final SuperstructureSubsystem soup;
-  private final ClawSubsystem claw;
+//   private final ClawSubsystem claw;
 
   // Controller
   private final CommandNiDsPS5Controller controller = new CommandNiDsPS5Controller(0);
@@ -109,10 +109,13 @@ public class RobotContainer {
                     );
 
         range = new RangeSubsystem(new RangeIOCanRange());
-        claw = new ClawSubsystem(new ClawIOTalonFX());
+        // claw = new ClawSubsystem(new ClawIOTalonFX());
         soup =
             new SuperstructureSubsystem(
-                new ElevatorIOTalonFX(), new ArmIOTalonFX(), new WristIOTalonFX());
+                new ElevatorIOTalonFX()
+                // , 
+                // new ArmIOTalonFX(), new WristIOTalonFX()
+            );
         // elevator = new ElevatorSubsystem(new ElevatorIOTalonFX() {});
         // The ModuleIOTalonFXS implementation provides an example implementation for
         // TalonFXS controller connected to a CANdi with a PWM encoder. The
@@ -154,8 +157,10 @@ public class RobotContainer {
                 );
         range = null;
 
-        claw = new ClawSubsystem(new ClawIOSim());
-        soup = new SuperstructureSubsystem(new ElevatorIOSim(), new ArmIOSim(), new WristIOSim());
+        // claw = new ClawSubsystem(new ClawIOSim());
+        soup = new SuperstructureSubsystem(new ElevatorIOSim()
+        // , new ArmIOSim(), new WristIOSim()
+    );
 
         // TODO: vvv implement real sim IO
         // elevator =
@@ -176,8 +181,10 @@ public class RobotContainer {
         vision = new Vision(drive::addVisionMeasurement, new VisionIO[] {});
 
         range = new RangeSubsystem(new RangeIO() {});
-        claw = new ClawSubsystem(new ClawIO() {});
-        soup = new SuperstructureSubsystem(new ElevatorIO() {}, new ArmIO() {}, new WristIO() {});
+        // claw = new ClawSubsystem(new ClawIO() {});
+        soup = new SuperstructureSubsystem(new ElevatorIO() {}
+        // , new ArmIO() {}, new WristIO() {}
+    );
 
         break;
     }
@@ -218,7 +225,8 @@ public class RobotContainer {
             () -> -controller.getLeftY(),
             () -> -controller.getLeftX(),
             () -> -controller.getRightX()));
-    claw.setDefaultCommand(claw.stop(claw));
+    // claw.setDefaultCommand(claw.stop(claw));
+    soup.setDefaultCommand(soup.RunSoupPositions(soup));
 
     // Lock to 0° when A button is held
     controller
@@ -244,19 +252,19 @@ public class RobotContainer {
                     drive)
                 .ignoringDisable(true));
 
-    dpad.povLeft().whileTrue(claw.runForward(claw));
-    dpad.povUp().whileTrue(soup.ElevatorTop(soup));
-    dpad.povRight().whileTrue(soup.ElevatorMid(soup));
-    dpad.povDown().whileTrue(soup.ElevatorBottom(soup));
+    // controller.povLeft().whileTrue(claw.runForward(claw));
+    //
+    dpad.povUp().whileTrue(soup.RaiseElevatorDebugCommand(soup));
+    dpad.povDown().whileTrue(soup.LowerElevatorDebugCommand(soup));
+    // controller.povDown().whileTrue(soup.ElevatorBottom(soup));
 
-    // 2,4,6
-    dpad.povUpRight().whileTrue(soup.ArmDown(soup));
-    dpad.povDownRight().whileTrue(soup.ArmMid(soup));
-    dpad.povDownLeft().whileTrue(soup.ArmUp(soup));
-    // 1,3,5
-    controller.triangle().whileTrue(soup.WristMid(soup));
-    controller.square().whileTrue(soup.WristDown(soup));
-    controller.cross().whileTrue(soup.WristUp(soup));
+    // controller.povRight().whileTrue(soup.RequestLowerArm(soup));
+    // controller.povLeft().whileTrue(soup.RequestRaiseArm(soup));
+    // // controller.povDownLeft().whileTrue(soup.ArmUp(soup));
+    // //
+    // controller.triangle().whileTrue(soup.RequestLowerWrist(soup));
+    // controller.circle().whileTrue(soup.RequestRaiseWrist(soup));
+    // controller.cross().whileTrue(soup.RequestWristPosition(soup));
   }
 
   /**

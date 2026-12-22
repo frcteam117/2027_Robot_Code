@@ -72,4 +72,10 @@ public class ElevatorIOTalonFX implements ElevatorIO {
     // configure using gear ratios on real elevator, then make specific commands
     leaderTalon.setControl(m_request.withPosition(rotations));
   }
+
+  @Override
+  public void updateConfig() {
+    leaderTalon.getConfigurator().apply(ElevatorConstants.talonFXConfigs);
+    followerTalon.getConfigurator().apply(ElevatorConstants.talonFXConfigs);
+  }
 }
