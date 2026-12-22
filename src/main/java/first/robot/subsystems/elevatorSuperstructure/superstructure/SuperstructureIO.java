@@ -9,14 +9,14 @@ public class SuperstructureIO {
   @Getter
   public static class SuperstructureInputs {
     private final ElevatorInputs elevatorInputs;
-    private final ArmInputs armInputs;
-    private final WristInputs wristInputs;
+    // private final ArmInputs armInputs;
+    // private final WristInputs wristInputs;
 
     public SuperstructureInputs(
-        ElevatorInputs elevatorInputs, ArmInputs armInputs, WristInputs wristInputs) {
+        ElevatorInputs elevatorInputs) { // , ArmInputs armInputs, WristInputs wristInputs) {
       this.elevatorInputs = elevatorInputs;
-      this.armInputs = armInputs;
-      this.wristInputs = wristInputs;
+      // this.armInputs = armInputs;
+      // this.wristInputs = wristInputs;
     }
 
     // TODO: add forward kinematics getter methods

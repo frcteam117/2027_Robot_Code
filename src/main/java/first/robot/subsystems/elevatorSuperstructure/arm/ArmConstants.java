@@ -10,17 +10,20 @@ import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 public class ArmConstants {
   public static final int CANID = 17;
   public static final double gearRatio = 3.0;
-  public static final String tuningPrefix = "/YAI/";
-  public static final double topRotations = 1.0;
-  public static final double midRotations =
-      0.5; // these 3 are in mechanism rotations (NOT geared up)
-  public static final double bottomRotations = 0;
+  public static final double maxRotations = 1.278;
+  public static final double allowedPositionErrorRots = 0.02;
+  // 460 / 360; // these 2 are in mechanism rotations (NOT geared up)
+  public static final double minRotations = 0.681; // 245 / 360;
+  public static final double rotRate = 0.1; // TODO: adjust when testing for vel changes
+  // this is desired cruise velocity
 
   // change later, value is incorrect :(
   // length of arm = ???
   public static final double mechanismMOI = 0.005; // the carriage mass in kg * length of the arm^2
 
   public static TalonFXConfiguration talonFXConfigs = new TalonFXConfiguration();
+
+  public static final String tuningPrefix = "/Tuning/Arm_";
 
   public static final LoggedNetworkNumber tunable_kS =
       new LoggedNetworkNumber(tuningPrefix + "kS", 0.007);
@@ -29,7 +32,7 @@ public class ArmConstants {
   public static final LoggedNetworkNumber tunable_kA =
       new LoggedNetworkNumber(tuningPrefix + "kA", 0.01);
   public static final LoggedNetworkNumber tunable_kP =
-      new LoggedNetworkNumber(tuningPrefix + "kP", 9); // higher = more accurate (less error)
+      new LoggedNetworkNumber(tuningPrefix + "kP", 20); // higher = more accurate (less error)
   // no kI
   public static final LoggedNetworkNumber tunable_kD =
       new LoggedNetworkNumber(tuningPrefix + "kD", 0.0001);
@@ -57,12 +60,10 @@ public class ArmConstants {
     // System.out.println("ABCDEFG " + talonFXConfigs.Slot0.kS);
 
     var motionMagicConfigs = talonFXConfigs.MotionMagic;
-    motionMagicConfigs.MotionMagicCruiseVelocity = 3; // Target cruise velocity of 3 rps
+    motionMagicConfigs.MotionMagicCruiseVelocity = rotRate; // Target cruise velocity of 3 rps
     motionMagicConfigs.MotionMagicAcceleration =
-        6; // Target acceleration of 160 rps/s (0.5 seconds)
+        rotRate * 2; // Target acceleration of 160 rps/s (0.5 seconds)
     motionMagicConfigs.MotionMagicJerk =
-        60; // Target jerk of 1600 rps/s/s (0.1 seconds) (acceleration*10)
+        rotRate * 20; // Target jerk of 1600 rps/s/s (0.1 seconds) (acceleration*10)
   }
 }
-
-// ADD MOTION MAGIC

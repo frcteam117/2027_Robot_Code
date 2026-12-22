@@ -7,11 +7,14 @@ import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 public class WristConstants {
   public static final int CANID = 19;
   public static final double gearRatio = 3;
-  public static final String tuningPrefix = "/Tuning/";
-  public static final double topRotations = 1;
-  public static final double midRotations =
-      0.5; // these 3 are in mechanism rotations (NOT geared up)
-  public static final double bottomRotations = 0;
+
+  public static final double maxRotations = 1.069;
+  public static final double allowedPositionErrorRots = 0.02;
+  // 385 / 360; // these 3 are in mechanism rotations (NOT geared up)
+  public static final double minRotations = 0.638; // 230/360;
+  public static final double rotRate = 0.1; // TODO: adjust when testing for vel changes
+
+  public static final String tuningPrefix = "/Tuning/Wrist_";
 
   // change later, value is incorrect :(
   // length of arm = ???
@@ -20,19 +23,19 @@ public class WristConstants {
   public static final TalonFXConfiguration talonFXConfigs = new TalonFXConfiguration();
 
   public static final LoggedNetworkNumber tunable_kS =
-      new LoggedNetworkNumber(tuningPrefix + "kS", 0.009);
+      new LoggedNetworkNumber(tuningPrefix + "kS", 0.007);
   public static final LoggedNetworkNumber tunable_kV =
-      new LoggedNetworkNumber(tuningPrefix + "kV", .25);
+      new LoggedNetworkNumber(tuningPrefix + "kV", 0.7);
   public static final LoggedNetworkNumber tunable_kA =
-      new LoggedNetworkNumber(tuningPrefix + "kA", 0);
+      new LoggedNetworkNumber(tuningPrefix + "kA", 0.01);
   public static final LoggedNetworkNumber tunable_kP =
-      new LoggedNetworkNumber(tuningPrefix + "kP", 50); // higher = more accurate (less error)
+      new LoggedNetworkNumber(tuningPrefix + "kP", 20); // higher = more accurate (less error)
   // no kI
   public static final LoggedNetworkNumber tunable_kD =
-      new LoggedNetworkNumber(tuningPrefix + "kD", 1);
+      new LoggedNetworkNumber(tuningPrefix + "kD", 0.0001);
   public static final LoggedNetworkNumber tunable_kG =
       new LoggedNetworkNumber(tuningPrefix + "kG", 0.2);
-
+  // TODO: fix
   // set slot 0 gains
   public WristConstants() {
     var slot0Configs = talonFXConfigs.Slot0;
@@ -59,10 +62,10 @@ public class WristConstants {
     // System.out.println("ABCDEFG " + talonFXConfigs.Slot0.kS);
 
     var motionMagicConfigs = talonFXConfigs.MotionMagic;
-    motionMagicConfigs.MotionMagicCruiseVelocity = 3; // Target cruise velocity of 3 rps
+    motionMagicConfigs.MotionMagicCruiseVelocity = rotRate; // Target cruise velocity of 3 rps
     motionMagicConfigs.MotionMagicAcceleration =
-        6; // Target acceleration of 160 rps/s (0.5 seconds)
+        rotRate * 2; // Target acceleration of 160 rps/s (0.5 seconds)
     motionMagicConfigs.MotionMagicJerk =
-        60; // Target jerk of 1600 rps/s/s (0.1 seconds) (acceleration*10)
+        rotRate * 20; // Target jerk of 1600 rps/s/s (0.1 seconds) (acceleration*10)
   }
 }
