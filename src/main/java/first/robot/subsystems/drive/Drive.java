@@ -206,8 +206,8 @@ public class Drive extends SubsystemBase {
 
     // Log current command requiring Drive mechanism
     // TODO: Update with new command logging telemetry!!!!!
-    Command currentCommand = this.getCurrentCommand();
-    Logger.recordOutput("Drive/CurrentCommand", currentCommand.getName());
+    // Command currentCommand = this.getCurrentCommand();
+    // Logger.recordOutput("Drive/CurrentCommand", currentCommand.getName());
 
     // for (Command cmd : runningCommands) {
     //   Logger.recordOutput("Drive/RunningCommand_"+runningCommands.indexOf(cmd),cmd.name());
