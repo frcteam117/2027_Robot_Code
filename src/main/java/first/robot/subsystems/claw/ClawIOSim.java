@@ -18,6 +18,7 @@ import static org.wpilib.units.Units.Volts;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.Models;
 import org.wpilib.simulation.DCMotorSim;
+import org.wpilib.simulation.FlywheelSim;
 import org.wpilib.system.RobotController;
 import org.wpilib.system.Timer;
 import first.robot.generated.TunerConstants;
@@ -31,9 +32,9 @@ public class ClawIOSim implements ClawIO {
   //     followerTalon; // = new TalonFX(ElevatorConstants.followerCANID,
   // TunerConstants.kCANBus);
 
-  private final DCMotorSim talonSimModel =
-      new DCMotorSim(
-          Models.singleJointedArmFromPhysicalConstants(
+  private final FlywheelSim talonSimModel =
+      new FlywheelSim(
+          Models.flywheelFromPhysicalConstants(
               DCMotor.getKrakenX60Foc(1), ClawConstants.MOI, ClawConstants.gearRatio),
           DCMotor.getKrakenX60Foc(1));
   // TalonFXSimState rightTalonFXSim;// = leaderTalon.getSimState();
@@ -105,11 +106,7 @@ public class ClawIOSim implements ClawIO {
     talonSimModel.setInputVoltage(motorVoltage);
     talonSimModel.update(0.020); // assume 20 ms loop time
 
-    // apply the new rotor position and velocity to the TalonFX;
-    // note that this is rotor position/velocity (before gear ratio), but
-    // DCMotorSim returns mechanism position/velocity (after gear ratio)
-    talonFXSim.setRawRotorPosition(
-        talonSimModel.getAngularPosition() * (ClawConstants.gearRatio));
+    // set sim velocity of flywheel
     talonFXSim.setRotorVelocity(talonSimModel.getAngularVelocity() * (ClawConstants.gearRatio));
   }
 
@@ -131,9 +128,7 @@ public class ClawIOSim implements ClawIO {
     return talon.getSimState();
   }
 
-  public DCMotorSim getTalonSimModel() {
+  public FlywheelSim getTalonSimModel() {
     return talonSimModel;
   }
 }
-// TODO: ask for help on the sim part, this IO structure isnt one im familiar
-// with and idk what is right/wrong

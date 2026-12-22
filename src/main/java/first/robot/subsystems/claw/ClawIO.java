@@ -9,6 +9,7 @@ package first.robot.subsystems.claw;
 
 import com.ctre.phoenix6.sim.TalonFXSimState;
 import org.wpilib.simulation.DCMotorSim;
+import org.wpilib.simulation.FlywheelSim;
 import org.littletonrobotics.junction.AutoLog;
 
 public interface ClawIO {
@@ -55,7 +56,7 @@ public interface ClawIO {
     return null;
   }
 
-  public default DCMotorSim getTalonSimModel() {
+  public default FlywheelSim getTalonSimModel() {
     return null;
   }
 
