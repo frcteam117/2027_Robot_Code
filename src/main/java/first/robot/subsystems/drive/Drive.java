@@ -35,6 +35,10 @@ import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.math.util.MathUtil;
 import org.wpilib.system.Timer;
+import org.wpilib.tunable.TunableConfig;
+import org.wpilib.tunable.TunableDouble;
+import org.wpilib.tunable.TunableOption;
+import org.wpilib.tunable.Tunables;
 import org.wpilib.util.Alert.*;
 import org.wpilib.util.Alert;
 import org.wpilib.util.Alert.Level;
@@ -54,8 +58,6 @@ import first.robot.Constants;
 import first.robot.Constants.Mode;
 import first.robot.generated.TunerConstants;
 import first.robot.util.LocalADStarAK;
-import first.robot.util.TunableDouble;
-
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.ArrayList;
@@ -69,12 +71,12 @@ import org.littletonrobotics.junction.Logger;
 public class Drive extends SubsystemBase {
   // TunerConstants doesn't include these constants, so they are declared locally
   private static final double DEADBAND = 0.1;
-  private static final DoubleSupplier ANGLE_KP = new TunableDouble("Tuning/ANGLE_KP", 5.0);
-  private static final DoubleSupplier ANGLE_KD = new TunableDouble("Tuning/ANGLE_KD", 0.4);
+  private static final DoubleSupplier ANGLE_KP = Tunables.addDouble("Tuning/ANGLE_KP", 5.0);
+  private static final DoubleSupplier ANGLE_KD = Tunables.addDouble("Tuning/ANGLE_KD", 0.4);
   private static final DoubleSupplier ANGLE_MAX_VELOCITY =
-      new TunableDouble("Tuning/ANGLE_MAX_VELOCITY", 8.0);
+      Tunables.addDouble("Tuning/ANGLE_MAX_VELOCITY", 8.0);
   private static final DoubleSupplier ANGLE_MAX_ACCELERATION =
-      new TunableDouble("Tuning/ANGLE_MAX_ACCELERATION", 20.0);
+      Tunables.addDouble("Tuning/ANGLE_MAX_ACCELERATION", 20.0);
   private static final double FF_START_DELAY = 2.0; // Secs
   private static final double FF_RAMP_RATE = 0.1; // Volts/Sec
   private static final double WHEEL_RADIUS_MAX_VELOCITY = 0.25; // Rad/Sec
@@ -131,10 +133,14 @@ public class Drive extends SubsystemBase {
   private SwerveDrivePoseEstimator poseEstimator =
       new SwerveDrivePoseEstimator(kinematics, rawGyroRotation, lastModulePositions, Pose2d.ZERO);
 
-  private TunableDouble driveKP =
-      new TunableDouble("Drive/drivekP", TunerConstants.BackLeft.DriveMotorGains.kP);
-  private TunableDouble driveKV =
-      new TunableDouble("Drive/drivekV", TunerConstants.BackLeft.DriveMotorGains.kV);
+  private final TunableDouble driveKP = TunableDouble.createConfig(
+    TunerConstants.BackLeft.DriveMotorGains.kP,
+    TunableConfig.of(TunableOption.onTune(() -> setKPGain()))
+  );
+  private final TunableDouble driveKV = TunableDouble.createConfig(
+    TunerConstants.BackLeft.DriveMotorGains.kV,
+    TunableConfig.of(TunableOption.onTune(() -> setKPGain()))
+  );
 
   public Drive(
       GyroIO gyroIO,
@@ -145,8 +151,9 @@ public class Drive extends SubsystemBase {
     modules[2] = new Module(blModuleIO, 2, TunerConstants.BackLeft);
     modules[3] = new Module(brModuleIO, 3, TunerConstants.BackRight);
 
-    driveKP.runOnChange(this::setKPGain);
-    driveKV.runOnChange(this::setKVGain);
+    // Inside constructor / init:
+    Tunables.publish("Drive/drivekP", driveKP);
+    Tunables.publish("Drive/drivekV", driveKV);
 
     // Usage reporting for swerve template
     // HAL.report(tResourceType.kResourceType_RobotDrive, tInstances.kRobotDriveSwerve_AdvantageKit);
@@ -409,9 +416,9 @@ public class Drive extends SubsystemBase {
     };
   }
 
-  public void setKPGain(double value) {
+  public void setKPGain() {
     for (int i = 0; i < 4; ++i) {
-      modules[i].setKPGain(value);
+      modules[i].setKPGain(driveKP.get());
     }
   }
 
@@ -421,9 +428,9 @@ public class Drive extends SubsystemBase {
     }
   }
 
-  public void setKVGain(double value) {
+  public void setKVGain() {
     for (int i = 0; i < 4; ++i) {
-      modules[i].setKVGain(value);
+      modules[i].setKVGain(driveKV.get());
     }
   }
 

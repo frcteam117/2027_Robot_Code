@@ -14,12 +14,12 @@ import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import first.robot.generated.TunerConstants;
 
 import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.LinearSystem;
 import org.wpilib.math.system.Models;
-import org.wpilib.math.util.Units;
 import org.wpilib.system.Timer;
 import org.wpilib.simulation.DCMotorSim;
 import org.wpilib.simulation.SingleJointedArmSim;
@@ -36,7 +36,7 @@ public class ModuleIOSim implements ModuleIO {
   private static final double DRIVE_KS = 0.0;
   private static final double DRIVE_KV_ROT =
       0.91035; // Same units as TunerConstants: (volt * secs) / rotation
-  private static final double DRIVE_KV = 1.0 / Units.rotationsToRadians(1.0 / DRIVE_KV_ROT);
+  private static final double DRIVE_KV = 1.0 / UnitConversions.rotationsToRadians(1.0 / DRIVE_KV_ROT);
   private static final double TURN_KP = 8.0;
   private static final double TURN_KD = 0.0;
   private static final DCMotor DRIVE_GEARBOX = DCMotor.getKrakenX60Foc(1);
@@ -59,7 +59,7 @@ public class ModuleIOSim implements ModuleIO {
           constants) {
 
     driveSim = new SingleJointedArmSim(
-        Models.singleJointedArmFromPhysicalConstants(
+        Models.angularPositionFromPhysicalConstants(
             DRIVE_GEARBOX, 
             constants.DriveInertia, 
             constants.DriveMotorGearRatio
@@ -74,7 +74,7 @@ public class ModuleIOSim implements ModuleIO {
     );
 
    turnSim = new SingleJointedArmSim(
-        Models.singleJointedArmFromPhysicalConstants(
+        Models.angularPositionFromPhysicalConstants(
             TURN_GEARBOX, 
             constants.SteerInertia, 
             constants.SteerMotorGearRatio
@@ -118,7 +118,7 @@ public class ModuleIOSim implements ModuleIO {
     inputs.drivePositionRad = driveSim.getAngle();
     inputs.driveVelocityRadPerSec = driveSim.getVelocity();
     inputs.driveAppliedVolts = driveAppliedVolts;
-    inputs.driveCurrentAmps = Math.abs(driveSim.getCurrentDraw());
+    inputs.driveCurrentAmps = Math.abs(driveSim.getMotorCurrent());
 
     // Update turn inputs
     inputs.turnConnected = true;
@@ -127,7 +127,7 @@ public class ModuleIOSim implements ModuleIO {
     inputs.turnPosition = new Rotation2d(turnSim.getAngle());
     inputs.turnVelocityRadPerSec = turnSim.getVelocity();
     inputs.turnAppliedVolts = turnAppliedVolts;
-    inputs.turnCurrentAmps = Math.abs(turnSim.getCurrentDraw());
+    inputs.turnCurrentAmps = Math.abs(turnSim.getMotorCurrent());
 
     // Update odometry inputs (50Hz because high-frequency odometry in sim doesn't
     // matter)

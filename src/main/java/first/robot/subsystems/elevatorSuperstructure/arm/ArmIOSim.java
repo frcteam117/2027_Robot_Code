@@ -20,7 +20,7 @@ public class ArmIOSim implements ArmIO {
 
   private final DCMotorSim talonSimModel =
       new DCMotorSim(
-          Models.singleJointedArmFromPhysicalConstants(
+          Models.angularPositionFromPhysicalConstants(
               DCMotor.getKrakenX60Foc(1), ArmConstants.mechanismMOI, ArmConstants.gearRatio),
           DCMotor.getKrakenX60Foc(1));
 
@@ -44,7 +44,7 @@ public class ArmIOSim implements ArmIO {
         talonSimModel.getAngularVelocity() / (Math.PI * 2); // convert radians/s -> rotations/s
     // the interwebs says appliedVolts is the same as InputVoltage here, i hope it's right
     inputs.appliedVolts = talonSimModel.getInputVoltage();
-    inputs.currentAmps = Math.abs(talonSimModel.getCurrentDraw());
+    inputs.currentAmps = Math.abs(talonSimModel.getMotorCurrent());
     inputs.odometryTimestamps = new double[] {Timer.getTimestamp()};
     inputs.odometryPositionsRotations = new double[] {inputs.positionRotations};
     //

@@ -10,12 +10,14 @@ package first.robot.subsystems.vision;
 import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Rotation3d;
-import org.wpilib.math.util.Units;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.networktables.DoubleArrayPublisher;
 import org.wpilib.networktables.DoubleArraySubscriber;
 import org.wpilib.networktables.DoubleSubscriber;
 import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.system.RobotController;
+import org.wpilib.units.Units;
+
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
@@ -145,8 +147,8 @@ public class VisionIOLimelight implements VisionIO {
         rawLLArray[1],
         rawLLArray[2],
         new Rotation3d(
-            Units.degreesToRadians(rawLLArray[3]),
-            Units.degreesToRadians(rawLLArray[4]),
-            Units.degreesToRadians(rawLLArray[5])));
+            UnitConversions.degreesToRadians(rawLLArray[3]),
+            UnitConversions.degreesToRadians(rawLLArray[4]),
+            UnitConversions.degreesToRadians(rawLLArray[5])));
   }
 }

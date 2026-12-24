@@ -18,8 +18,8 @@ import java.nio.channels.SelectableChannel;
 
 import org.wpilib.command2.Command;
 import org.wpilib.command2.Commands;
+import org.wpilib.command2.button.CommandGamepad;
 import org.wpilib.command2.button.CommandGenericHID;
-import org.wpilib.command2.button.CommandNiDsPS5Controller;
 import org.wpilib.command2.sysid.SysIdRoutine;
 import first.robot.commands.DriveCommands;
 import first.robot.generated.TunerConstants;
@@ -72,13 +72,11 @@ public class RobotContainer {
   private final Vision vision;
   private final RangeSubsystem range;
   // private final ElevatorSubsystem elevator;
-  private final SuperstructureSubsystem soup;
+//   private final SuperstructureSubsystem soup;
 //   private final ClawSubsystem claw;
 
   // Controller
-  private final CommandNiDsPS5Controller controller = new CommandNiDsPS5Controller(0);
-  // TODO: Test if this actually works getting the dpad from the controller
-  private final CommandGenericHID dpad = new CommandGenericHID(0);
+  private final CommandGamepad controller = new CommandGamepad(0);
 
   // Dashboard inputs
   private final Selectable<Command> autoChooser;
@@ -110,12 +108,12 @@ public class RobotContainer {
 
         range = new RangeSubsystem(new RangeIOCanRange());
         // claw = new ClawSubsystem(new ClawIOTalonFX());
-        soup =
-            new SuperstructureSubsystem(
-                new ElevatorIOTalonFX()
-                // , 
-                // new ArmIOTalonFX(), new WristIOTalonFX()
-            );
+        // soup =
+        //     new SuperstructureSubsystem(
+        //         new ElevatorIOTalonFX()
+        //         // , 
+        //         // new ArmIOTalonFX(), new WristIOTalonFX()
+        //     );
         // elevator = new ElevatorSubsystem(new ElevatorIOTalonFX() {});
         // The ModuleIOTalonFXS implementation provides an example implementation for
         // TalonFXS controller connected to a CANdi with a PWM encoder. The
@@ -158,9 +156,9 @@ public class RobotContainer {
         range = null;
 
         // claw = new ClawSubsystem(new ClawIOSim());
-        soup = new SuperstructureSubsystem(new ElevatorIOSim()
-        // , new ArmIOSim(), new WristIOSim()
-    );
+    //     soup = new SuperstructureSubsystem(new ElevatorIOSim()
+    //     // , new ArmIOSim(), new WristIOSim()
+    // );
 
         // TODO: vvv implement real sim IO
         // elevator =
@@ -182,9 +180,9 @@ public class RobotContainer {
 
         range = new RangeSubsystem(new RangeIO() {});
         // claw = new ClawSubsystem(new ClawIO() {});
-        soup = new SuperstructureSubsystem(new ElevatorIO() {}
-        // , new ArmIO() {}, new WristIO() {}
-    );
+    //     soup = new SuperstructureSubsystem(new ElevatorIO() {}
+    //     // , new ArmIO() {}, new WristIO() {}
+    // );
 
         break;
     }
@@ -226,11 +224,11 @@ public class RobotContainer {
             () -> -controller.getLeftX(),
             () -> -controller.getRightX()));
     // claw.setDefaultCommand(claw.stop(claw));
-    soup.setDefaultCommand(soup.RunSoupPositions(soup));
+    // soup.setDefaultCommand(soup.RunSoupPositions(soup));
 
     // Lock to 0° when A button is held
     controller
-        .triangle()
+        .faceUp()
         .whileTrue(
             DriveCommands.joystickDriveAtAngle(
                 drive,
@@ -239,11 +237,11 @@ public class RobotContainer {
                 () -> Rotation2d.ZERO));
 
     // Switch to X pattern when X button is pressed
-    controller.L2().onTrue(Commands.runOnce(drive::stopWithX, drive));
+    controller.leftBumper().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
     // Reset gyro to 0° when B button is pressed
     controller
-        .circle()
+        .faceRight()
         .onTrue(
             Commands.runOnce(
                     () ->
@@ -254,8 +252,8 @@ public class RobotContainer {
 
     // controller.povLeft().whileTrue(claw.runForward(claw));
     //
-    dpad.povUp().whileTrue(soup.RaiseElevatorDebugCommand(soup));
-    dpad.povDown().whileTrue(soup.LowerElevatorDebugCommand(soup));
+    // controller.dpadUp().whileTrue(soup.RaiseElevatorDebugCommand(soup));
+    // controller.dpadDown().whileTrue(soup.LowerElevatorDebugCommand(soup));
     // controller.povDown().whileTrue(soup.ElevatorBottom(soup));
 
     // controller.povRight().whileTrue(soup.RequestLowerArm(soup));
