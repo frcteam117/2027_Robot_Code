@@ -29,8 +29,17 @@ public class Vision extends SubsystemBase {
   private final TargetManager targetManager;
   private final VisionIO[] io;
   private final VisionIOInputsAutoLogged[] inputs;
-  private final Alert[] disconnectedAlerts;
-  
+  private final Alert[] disconnectedAlerts = {
+    new Alert("camera0_DisconnectedAlert", 
+                    "Vision camera0 is disconnected.", 
+                    Level.HIGH),
+    new Alert("camera1_DisconnectedAlert", 
+                    "Vision camera1 is disconnected.", 
+                    Level.HIGH),
+    new Alert("camera2_DisconnectedAlert", 
+                    "Vision camera2 is disconnected.", 
+                    Level.HIGH)
+  };
   //
 
   public Vision(TargetManager targetManager, VisionConsumer visionConsumer, VisionIO... io) {
@@ -43,16 +52,6 @@ public class Vision extends SubsystemBase {
     for (int i = 0; i < inputs.length; i++) {
       inputs[i] = new VisionIOInputsAutoLogged();
     }
-
-    // Initialize disconnected alerts
-    this.disconnectedAlerts = new Alert[io.length];
-    for (int i = 0; i < inputs.length; i++) {
-      
-      disconnectedAlerts[i] =
-          new Alert("cameraDisconnectedAlert", 
-                    "Vision camera " + Integer.toString(i) + " is disconnected.", 
-                    Level.HIGH);
-  }
 }
 
   /**

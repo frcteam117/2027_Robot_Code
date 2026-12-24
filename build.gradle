@@ -64,6 +64,7 @@ def akitJson = new groovy.json.JsonSlurper().parseText(new File(projectDir.getAb
 // Defining my dependencies. In this case, WPILib (+ friends), and vendor libraries.
 // Also defines JUnit 5.
 dependencies {
+    
     annotationProcessor wpi.java.deps.wpilibAnnotations()
     annotationProcessor "org.littletonrobotics.akit:akit-autolog:27.0.0-alpha-7"
     implementation wpi.java.deps.wpilib()
@@ -104,6 +105,7 @@ dependencies {
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.1'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    
 }
 
 test {
