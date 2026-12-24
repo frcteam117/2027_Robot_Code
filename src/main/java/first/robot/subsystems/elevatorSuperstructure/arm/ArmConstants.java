@@ -1,8 +1,10 @@
 package first.robot.subsystems.elevatorSuperstructure.arm;
 
+import org.wpilib.tunable.TunableDouble;
+import org.wpilib.tunable.Tunables;
+
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.signals.GravityTypeValue;
-import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 
 // All values are incorrect, if it breaks thats not my fault
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -25,19 +27,19 @@ public class ArmConstants {
 
   public static final String tuningPrefix = "/Tuning/Arm_";
 
-  public static final LoggedNetworkNumber tunable_kS =
-      new LoggedNetworkNumber(tuningPrefix + "kS", 0.007);
-  public static final LoggedNetworkNumber tunable_kV =
-      new LoggedNetworkNumber(tuningPrefix + "kV", 0.7);
-  public static final LoggedNetworkNumber tunable_kA =
-      new LoggedNetworkNumber(tuningPrefix + "kA", 0.01);
-  public static final LoggedNetworkNumber tunable_kP =
-      new LoggedNetworkNumber(tuningPrefix + "kP", 20); // higher = more accurate (less error)
+  public static final TunableDouble tunable_kS =
+      Tunables.addDouble(tuningPrefix + "kS", 0.007);
+  public static final TunableDouble tunable_kV =
+      Tunables.addDouble(tuningPrefix + "kV", 0.7);
+  public static final TunableDouble tunable_kA =
+      Tunables.addDouble(tuningPrefix + "kA", 0.01);
+  public static final TunableDouble tunable_kP =
+      Tunables.addDouble(tuningPrefix + "kP", 20); // higher = more accurate (less error)
   // no kI
-  public static final LoggedNetworkNumber tunable_kD =
-      new LoggedNetworkNumber(tuningPrefix + "kD", 0.0001);
-  public static final LoggedNetworkNumber tunable_kG =
-      new LoggedNetworkNumber(tuningPrefix + "kG", 0.2);
+  public static final TunableDouble tunable_kD =
+      Tunables.addDouble(tuningPrefix + "kD", 0.0001);
+  public static final TunableDouble tunable_kG =
+      Tunables.addDouble(tuningPrefix + "kG", 0.2);
   // set slot 0 gains
   public ArmConstants() {
     var slot0Configs = talonFXConfigs.Slot0;

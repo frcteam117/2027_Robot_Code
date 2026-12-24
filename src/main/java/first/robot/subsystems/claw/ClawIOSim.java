@@ -34,7 +34,7 @@ public class ClawIOSim implements ClawIO {
 
   private final FlywheelSim talonSimModel =
       new FlywheelSim(
-          Models.flywheelFromPhysicalConstants(
+          Models.angularVelocityFromPhysicalConstants(
               DCMotor.getKrakenX60Foc(1), ClawConstants.MOI, ClawConstants.gearRatio),
           DCMotor.getKrakenX60Foc(1));
   // TalonFXSimState rightTalonFXSim;// = leaderTalon.getSimState();
@@ -92,7 +92,7 @@ public class ClawIOSim implements ClawIO {
         talonSimModel.getAngularVelocity() / (Math.PI * 2); // convert radians/s -> rotations/s
     // the interwebs says appliedVolts is the same as InputVoltage here, i hope it's right
     inputs.appliedVolts = talonSimModel.getInputVoltage();
-    inputs.currentAmps = Math.abs(talonSimModel.getCurrentDraw());
+    inputs.currentAmps = Math.abs(talonSimModel.getMotorCurrent());
     inputs.odometryTimestamps = new double[] {Timer.getTimestamp()};
 
     // set the supply voltage of the TalonFX

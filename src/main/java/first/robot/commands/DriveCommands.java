@@ -8,6 +8,7 @@
 package first.robot.commands;
 
 import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.math.controller.ProfiledPIDController;
 import org.wpilib.math.filter.SlewRateLimiter;
 import org.wpilib.math.geometry.Pose2d;
@@ -16,7 +17,6 @@ import org.wpilib.math.geometry.Transform2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.trajectory.TrapezoidProfile;
-import org.wpilib.math.util.Units;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.driverstation.Alliance;
@@ -279,7 +279,7 @@ public class DriveCommands {
                           "\tWheel Radius: "
                               + formatter.format(wheelRadius)
                               + " meters, "
-                              + formatter.format(Units.metersToInches(wheelRadius))
+                              + formatter.format(UnitConversions.metersToInches(wheelRadius))
                               + " inches");
                     })));
   }

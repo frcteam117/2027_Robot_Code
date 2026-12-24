@@ -1,6 +1,8 @@
 package first.robot.subsystems.elevatorSuperstructure.elevator;
 
-import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
+
+import org.wpilib.tunable.TunableDouble;
+import org.wpilib.tunable.Tunables;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.signals.GravityTypeValue;
@@ -28,19 +30,19 @@ public static final double mechanismMass = 5; // in kg
 
   public static final String tuningPrefix = "/Tuning/Elevator_";
 
-  public static final LoggedNetworkNumber tunable_kS =
-      new LoggedNetworkNumber(tuningPrefix + "kS", 0);
-  public static final LoggedNetworkNumber tunable_kV =
-      new LoggedNetworkNumber(tuningPrefix + "kV", 0.3);
-  public static final LoggedNetworkNumber tunable_kA =
-      new LoggedNetworkNumber(tuningPrefix + "kA", 0);
-  public static final LoggedNetworkNumber tunable_kP =
-      new LoggedNetworkNumber(tuningPrefix + "kP", 15); // higher = more accurate (less error)
+  public static final TunableDouble tunable_kS =
+      Tunables.addDouble(tuningPrefix + "kS", 0);
+  public static final TunableDouble tunable_kV =
+      Tunables.addDouble(tuningPrefix + "kV", 0.3);
+  public static final TunableDouble tunable_kA =
+      Tunables.addDouble(tuningPrefix + "kA", 0);
+  public static final TunableDouble tunable_kP =
+      Tunables.addDouble(tuningPrefix + "kP", 15); // higher = more accurate (less error)
   // no kI
-  public static final LoggedNetworkNumber tunable_kD =
-      new LoggedNetworkNumber(tuningPrefix + "kD", 0);
-  public static final LoggedNetworkNumber tunable_kG =
-      new LoggedNetworkNumber(tuningPrefix + "kG", 0.28); // 0.0102
+  public static final TunableDouble tunable_kD =
+      Tunables.addDouble(tuningPrefix + "kD", 0);
+  public static final TunableDouble tunable_kG =
+      Tunables.addDouble(tuningPrefix + "kG", 0.28); // 0.0102
   // set slot 0 gains
   public ElevatorConstants() {
     var slot0Configs = talonFXConfigs.Slot0;
