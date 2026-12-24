@@ -7,6 +7,9 @@
 
 package first.robot.subsystems.vision;
 
+import static org.wpilib.units.Units.Degrees;
+import static org.wpilib.units.Units.Radians;
+
 import org.wpilib.fields.Field;
 import org.wpilib.fields.Fields;
 import org.wpilib.math.geometry.Rotation3d;
@@ -18,19 +21,47 @@ public class VisionConstants {
       Field.loadField(Fields.DEFAULT_FIELD);
 
   // Camera names, must match names configured on coprocessor
-  public static String camera0Name = "Jessie0";
-  public static String camera1Name = "Jessie1";
-  public static String camera2Name = "Jessie2";
+  public static String[] cameraNames = new String[] {"Jessie0", "Jessie1", "Jessie2"};
 
+  public static final double fuelDiameter = 0.1500124; // in meters; in inches it's 5.906
+
+  public static final double estimatedDistanceRatio = 1.1;
+  public static final double estimatedDistanceOffset = 0.0; // m
   // Robot to camera transforms
   // (Not used by Limelight, configure in web UI instead)
   // in meters
-  public static Transform3d robotToCamera0 = new Transform3d(-0.292,0.252,-0.220, new Rotation3d(0, Math.PI / 3, 0));
-  public static Transform3d robotToCamera1 = new Transform3d(0.265,0.244,-0.220, new Rotation3d(0,Math.PI / 3, -Math.PI / 2));
-  public static Transform3d robotToCamera2 = new Transform3d(); // NEED TO ADD
+  // FL=0, FR=1, BL=2
+  // TODO: fix transform3d rotations? may be very wrong, specifically pitch :)
+  public static Transform3d[] robotToCameras =
+      new Transform3d[] {
+        new Transform3d(0.292, 0.252, 0.220, new Rotation3d(0, Math.PI / 3, Math.toRadians(0))),
+        new Transform3d(0.07, -0.19, 0.53, new Rotation3d(0, Math.PI / 2, -Math.PI / 2)),
+        new Transform3d(
+            -0.292,
+            0.252,
+            0.220,
+            new Rotation3d(0, Math.PI / 4, Math.toRadians(135))) // green camera
+      };
 
+  // all are jessie0,1,2
+  // 0,1=thriftiestcam, 2=thriftycam
+  // TODO: verify these resolutions
+  public static double[][] cameraResolutions = {
+    {640, 480}, {800, 600}, {640, 480}
+  }; // width, height in pixels;
+  public static double[] cameraFocalLengths = new double[] {0.0021, 0.0021, 0.0041}; // in meters
+  public static double[] cameraSensorDiameters = new double[] {0.014, 0.014, 0.014}; // in meters
+  public static double[] camerVertFOVs =
+      new double[] {
+        Degrees.of(56).in(Radians), Degrees.of(56).in(Radians), Degrees.of(48).in(Radians)
+      };
+  public static double[] cameraHorFOVs =
+      new double[] {
+        Degrees.of(82).in(Radians), Degrees.of(82).in(Radians), Degrees.of(71).in(Radians)
+      };
   // Basic filtering thresholds
   public static double maxAmbiguity = 0.3;
+  public static double maxDetectionAmbiguity = 0.45;
   public static double maxZError = 0.75;
 
   // Standard deviation baselines, for 1 meter distance and 1 tag

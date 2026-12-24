@@ -7,16 +7,19 @@
 
 package first.robot.subsystems.vision;
 
-import static first.robot.subsystems.vision.VisionConstants.*;
 
-import org.wpilib.math.geometry.Pose3d;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Transform3d;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 import org.photonvision.PhotonCamera;
+import org.photonvision.targeting.PhotonPipelineResult;
+import org.photonvision.targeting.PhotonTrackedTarget;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Transform3d;
+import org.wpilib.math.geometry.Translation2d;
 
 /** IO implementation for real PhotonVision hardware. */
 public class VisionIOPhotonVision implements VisionIO {
@@ -32,26 +35,20 @@ public class VisionIOPhotonVision implements VisionIO {
   public VisionIOPhotonVision(String name, Transform3d robotToCamera) {
     camera = new PhotonCamera(name);
     this.robotToCamera = robotToCamera;
+    camera.setFPSLimit(10);
   }
 
   @Override
-  public void updateInputs(VisionMutInputs inputs) {
+  public void updateInputs(VisionIOInputs inputs, int cameraIndex) {
     inputs.connected = camera.isConnected();
 
     // Read new camera observations
     Set<Short> tagIds = new HashSet<>();
+    int numDetections = 0;
     List<PoseObservation> poseObservations = new LinkedList<>();
-    for (var result : camera.getAllUnreadResults()) {
-      // Update latest target observation
-      if (result.hasTargets()) {
-        inputs.latestTargetObservation =
-            new TargetObservation(
-                Rotation2d.fromDegrees(result.getBestTarget().getYaw()),
-                Rotation2d.fromDegrees(result.getBestTarget().getPitch()));
-      } else {
-        inputs.latestTargetObservation = new TargetObservation(Rotation2d.ZERO, Rotation2d.ZERO);
-      }
-
+    // for object detection:
+    List<TFLiteResult> results = new ArrayList<>();
+    for (PhotonPipelineResult result : camera.getAllUnreadResults()) {
       // Add pose observation
       if (result.multitagResult.isPresent()) { // Multitag result
         var multitagResult = result.multitagResult.get();
@@ -84,7 +81,7 @@ public class VisionIOPhotonVision implements VisionIO {
         var target = result.targets.get(0);
 
         // Calculate robot pose
-        var tagPose = aprilTagLayout.getTagPose(target.fiducialId);
+        var tagPose = VisionConstants.aprilTagLayout.getTagPose(target.fiducialId);
         if (tagPose.isPresent()) {
           Transform3d fieldToTarget =
               new Transform3d(tagPose.get().getTranslation(), tagPose.get().getRotation());
@@ -105,7 +102,61 @@ public class VisionIOPhotonVision implements VisionIO {
                   1, // Tag count
                   cameraToTarget.getTranslation().getNorm(), // Average tag distance
                   PoseObservationType.PHOTONVISION)); // Observation type
+          inputs.latestTargetObservation =
+              new TargetObservation(
+                  Rotation2d.fromDegrees(result.getBestTarget().getYaw()),
+                  Rotation2d.fromDegrees(result.getBestTarget().getPitch()));
         }
+      }
+      // else {
+      List<PhotonTrackedTarget> targetList = result.getTargets();
+      for (PhotonTrackedTarget target : targetList) {
+        numDetections += 1;
+        var rectCorners = target.getMinAreaRectCorners();
+        double boxWidth = Math.abs(target.getMinAreaRectCorners().get(0).x - rectCorners.get(1).x);
+        double boxHeight = Math.abs(target.getMinAreaRectCorners().get(0).y - rectCorners.get(2).y);
+        double centerX = (target.getMinAreaRectCorners().get(0).x + rectCorners.get(1).x) / 2;
+        double centerY = (target.getMinAreaRectCorners().get(0).y + rectCorners.get(2).y) / 2;
+        // ===
+        double fuelDiameter = VisionConstants.fuelDiameter;
+        // double focalLength = VisionConstants.cameraFocalLengths[cameraIndex];
+        double[] resolution = VisionConstants.cameraResolutions[cameraIndex];
+        Transform3d robotToCamera = VisionConstants.robotToCameras[cameraIndex];
+        double vertFOV = VisionConstants.camerVertFOVs[cameraIndex];
+        double horFOV = VisionConstants.cameraHorFOVs[cameraIndex];
+        //
+        double frameWidth = resolution[0]; // in pixels
+        double frameHeight = resolution[1]; // in pixels
+        double forwardOffset;
+        double pixelOffsetY = centerY - (frameHeight / 2);
+        double fy = frameHeight / (2 * Math.tan(vertFOV / 2));
+        double fx = frameWidth / (2 * Math.tan(horFOV / 2));
+        double pixelOffsetX = centerX - (frameWidth / 2);
+        //
+        if (pixelOffsetY > 1e-3) {
+          double deltaZ = robotToCamera.getZ() - (fuelDiameter / 2.0);
+          forwardOffset = (deltaZ * fy) / pixelOffsetY;
+        } else {
+          // Object is at or above camera height (invalid ground distance)
+          forwardOffset = Double.POSITIVE_INFINITY;
+        }
+        // double yawToFuel = Math.atan(pixelOffsetX / fx);
+        double lateralOffset = forwardOffset * (pixelOffsetX / fx);
+
+        Translation2d cameraToFuelUnrotated = new Translation2d(lateralOffset, forwardOffset);
+        results.add(
+            new TFLiteResult(
+                target.getDetectedObjectConfidence(),
+                target.getDetectedObjectClassID(),
+                target.getPoseAmbiguity(),
+                boxWidth,
+                boxHeight,
+                centerX,
+                centerY,
+                cameraToFuelUnrotated.getX(),
+                cameraToFuelUnrotated.getY()
+                // may add Z for other gamepieces not on floor
+                ));
       }
     }
 
@@ -114,12 +165,17 @@ public class VisionIOPhotonVision implements VisionIO {
     for (int i = 0; i < poseObservations.size(); i++) {
       inputs.poseObservations[i] = poseObservations.get(i);
     }
-
-    // Save tag IDs to inputs objects
+    inputs.detectionResults = new TFLiteResult[results.size()];
+    for (int i = 0; i < results.size(); i++) {
+      inputs.detectionResults[i] = results.get(i);
+    }
+    // Save tag IDs to inputs objects, save number of detections in total
     inputs.tagIds = new int[tagIds.size()];
     int i = 0;
     for (int id : tagIds) {
       inputs.tagIds[i++] = id;
     }
+    inputs.numDetections = numDetections;
   }
+  // }
 }

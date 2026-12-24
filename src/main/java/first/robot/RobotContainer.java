@@ -49,6 +49,7 @@ import first.robot.subsystems.elevatorSuperstructure.wrist.WristConstants;
 import first.robot.subsystems.elevatorSuperstructure.wrist.WristIO;
 import first.robot.subsystems.elevatorSuperstructure.wrist.WristIOSim;
 import first.robot.subsystems.elevatorSuperstructure.wrist.WristIOTalonFX;
+import first.robot.subsystems.vision.TargetManager;
 import first.robot.subsystems.vision.Vision;
 import first.robot.subsystems.vision.VisionConstants;
 import first.robot.subsystems.vision.VisionIO;
@@ -67,9 +68,11 @@ public class RobotContainer {
   private final ArmConstants armConstants = new ArmConstants();
   private final WristConstants wristConstants = new WristConstants();
 
+private final TargetManager targetManager;
   // Subsystems
   private final Drive drive;
   private final Vision vision;
+  
   private final RangeSubsystem range;
   // private final ElevatorSubsystem elevator;
 //   private final SuperstructureSubsystem soup;
@@ -83,6 +86,7 @@ public class RobotContainer {
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
+    targetManager = new TargetManager();
     switch (Constants.currentMode) {
       case REAL:
         // Real robot, instantiate hardware IO implementations
@@ -90,6 +94,7 @@ public class RobotContainer {
         // a CANcoder
         drive =
             new Drive(
+                targetManager::updateTargetManagerRobotPose,
                 new GyroIOPigeon2(),
                 new ModuleIOTalonFX(TunerConstants.FrontLeft),
                 new ModuleIOTalonFX(TunerConstants.FrontRight),
@@ -97,13 +102,14 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.BackRight));
         vision =
             new Vision(
+                targetManager,
                 drive::addVisionMeasurement,
                 new VisionIOPhotonVision(
-                    VisionConstants.camera0Name, VisionConstants.robotToCamera0),
+                    VisionConstants.cameraNames[0], VisionConstants.robotToCameras[0]),
                 new VisionIOPhotonVision(
-                    VisionConstants.camera1Name, VisionConstants.robotToCamera1),
+                    VisionConstants.cameraNames[1], VisionConstants.robotToCameras[1]),
                 new VisionIOPhotonVision(
-                    VisionConstants.camera2Name, VisionConstants.robotToCamera2)
+                    VisionConstants.cameraNames[2], VisionConstants.robotToCameras[2])
                     );
 
         range = new RangeSubsystem(new RangeIOCanRange());
@@ -138,6 +144,7 @@ public class RobotContainer {
         // Sim robot, instantiate physics sim IO implementations
         drive =
             new Drive(
+                targetManager::updateTargetManagerRobotPose,
                 new GyroIO() {},
                 new ModuleIOSim(TunerConstants.FrontLeft),
                 new ModuleIOSim(TunerConstants.FrontRight),
@@ -145,13 +152,14 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.BackRight));
         vision =
             new Vision(
+                targetManager,
                 drive::addVisionMeasurement,
-                new VisionIOPhotonVisionSim(
-                    VisionConstants.camera0Name, VisionConstants.robotToCamera0, drive::getPose),
-                new VisionIOPhotonVisionSim(
-                    VisionConstants.camera1Name, VisionConstants.robotToCamera1, drive::getPose),
-                new VisionIOPhotonVisionSim(
-                    VisionConstants.camera2Name, VisionConstants.robotToCamera2, drive::getPose)
+                new VisionIOPhotonVision(
+                    VisionConstants.cameraNames[0], VisionConstants.robotToCameras[0]),
+                new VisionIOPhotonVision(
+                    VisionConstants.cameraNames[1], VisionConstants.robotToCameras[1]),
+                new VisionIOPhotonVision(
+                    VisionConstants.cameraNames[2], VisionConstants.robotToCameras[2])
                 );
         range = null;
 
@@ -171,12 +179,16 @@ public class RobotContainer {
         // Replayed robot, disable IO implementations
         drive =
             new Drive(
+                targetManager::updateTargetManagerRobotPose,
                 new GyroIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {});
-        vision = new Vision(drive::addVisionMeasurement, new VisionIO[] {});
+        vision = new Vision(
+            targetManager,
+            drive::addVisionMeasurement, 
+            new VisionIO[] {});
 
         range = new RangeSubsystem(new RangeIO() {});
         // claw = new ClawSubsystem(new ClawIO() {});
@@ -236,6 +248,15 @@ public class RobotContainer {
                 () -> -controller.getLeftX(),
                 () -> Rotation2d.ZERO));
 
+    controller
+        .faceLeft()
+        .onTrue(
+            DriveCommands.driveToClosestFuel(
+                drive,
+                (() ->
+                    targetManager
+                        .getTrackedFuel()
+                        .getFuelPoseFromID(targetManager.getClosestFuelID()))));
     // Switch to X pattern when X button is pressed
     controller.leftBumper().onTrue(Commands.runOnce(drive::stopWithX, drive));
 

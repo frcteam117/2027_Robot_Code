@@ -26,7 +26,12 @@ import org.wpilib.driverstation.Alliance;
 import org.wpilib.system.Timer;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.Commands;
+import org.wpilib.command2.ConditionalCommand;
+
 import first.robot.subsystems.drive.Drive;
+import first.robot.subsystems.vision.TargetManager;
+import first.robot.subsystems.vision.VisionConstants;
+
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.LinkedList;
@@ -288,5 +293,45 @@ public class DriveCommands {
     double[] positions = new double[4];
     Rotation2d lastAngle = Rotation2d.ZERO;
     double gyroDelta = 0.0;
+  }
+  public static Command driveAndAlignToTarget(
+      Drive drive, Supplier<Pose2d> poseSupplier, double distBuffer) {
+    // returns SimpleDriveToPose with the pose target adjusted for align angle & distance buffer
+    // and returns empty command if the posesupplier is null
+    return new ConditionalCommand(
+        Commands.none(),
+        new SimpleDriveToPose(
+            drive,
+            () -> {
+              Pose2d pose = poseSupplier.get();
+              // gets angle from robot to object
+              double alignedRot =
+                  Math.atan2(
+                      TargetManager.getStoredRobotPose().getY() - pose.getY(),
+                      TargetManager.getStoredRobotPose().getX() - pose.getX());
+              // gets translation components adjusted for distance buffer
+              double distToTarget =
+                  pose.getTranslation()
+                      .getDistance(TargetManager.getStoredRobotPose().getTranslation());
+              double lengthRatio = (distToTarget - distBuffer) / distToTarget;
+
+              // adjusts for distance buffer by multiplying side lengths of robot to fuel by
+              // hypotenuse
+              // length ratio
+              Translation2d adjustedTranslation =
+                  (TargetManager.getStoredRobotPose().getTranslation().minus(pose.getTranslation()))
+                      .times(lengthRatio);
+              // === // there may be a slightly better way to format this math but I think it's
+              // correct
+              return new Pose2d(
+                  TargetManager.getStoredRobotPose().getTranslation().minus(adjustedTranslation),
+                  new Rotation2d(alignedRot));
+              // ===
+            }),
+        () -> poseSupplier.get() == null);
+  }
+
+  public static Command driveToClosestFuel(Drive drive, Supplier<Pose2d> poseSupplier) {
+    return driveAndAlignToTarget(drive, poseSupplier, VisionConstants.fuelDiameter * 4);
   }
 }
