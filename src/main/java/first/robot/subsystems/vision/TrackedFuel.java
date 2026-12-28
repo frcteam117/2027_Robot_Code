@@ -1,6 +1,7 @@
 package first.robot.subsystems.vision;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.system.RobotController;
@@ -14,14 +15,14 @@ public class TrackedFuel {
   private List<Fuel> trackedFuel;
 
   public class Fuel {
-    public double id;
+    public String id;
     public Pose2d lastSeenPose;
     public double lastSeenTimeStamp;
 
     public Fuel(Pose2d initialPose, double initialTimeStamp) {
       // they need specific identification methods, but i'm not sure if this is best
       // also #whatif2arethesame
-      this.id = Math.random();
+      this.id = UUID.randomUUID().toString();
       this.lastSeenPose = initialPose;
       this.lastSeenTimeStamp = initialTimeStamp;
     }
@@ -76,11 +77,11 @@ public class TrackedFuel {
   }
 
   /** returns the position of the fuel with a given ID */
-  public Pose2d getFuelPoseFromID(Double id) {
+  public Pose2d getFuelPoseFromID(String id) {
     if (id != null) {
       if (trackedFuel.size() > 0) {
         for (Fuel fuel : trackedFuel) {
-          if (fuel.id == id) {
+          if (fuel.id.equals(id)) {
             return fuel.lastSeenPose;
           }
         }

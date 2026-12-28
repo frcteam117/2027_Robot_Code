@@ -71,7 +71,7 @@ public class TargetManager {
 
   // also may want to add one that returns the closest accounting for rotation time?
   // because that will be important for autoalign
-  public Double getClosestFuelID() {
+  public String getClosestFuelID() {
     var allFuel = trackedFuel.getFuel();
     if (allFuel.size() > 0) {
       Fuel closest = allFuel.get(0);
