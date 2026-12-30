@@ -49,6 +49,10 @@ import first.robot.subsystems.elevatorSuperstructure.wrist.WristConstants;
 import first.robot.subsystems.elevatorSuperstructure.wrist.WristIO;
 import first.robot.subsystems.elevatorSuperstructure.wrist.WristIOSim;
 import first.robot.subsystems.elevatorSuperstructure.wrist.WristIOTalonFX;
+import first.robot.subsystems.indexer.IndexerIO;
+import first.robot.subsystems.indexer.IndexerIOReal;
+import first.robot.subsystems.indexer.IndexerIOSim;
+import first.robot.subsystems.indexer.IndexerSubsystem;
 import first.robot.subsystems.vision.Vision;
 import first.robot.subsystems.vision.VisionConstants;
 import first.robot.subsystems.vision.VisionIO;
@@ -71,6 +75,7 @@ public class RobotContainer {
   private final Drive drive;
   private final Vision vision;
   private final RangeSubsystem range;
+  private final IndexerSubsystem indexer;
   // private final ElevatorSubsystem elevator;
 //   private final SuperstructureSubsystem soup;
 //   private final ClawSubsystem claw;
@@ -132,6 +137,7 @@ public class RobotContainer {
         // new ModuleIOTalonFXS(TunerConstants.FrontRight),
         // new ModuleIOTalonFXS(TunerConstants.BackLeft),
         // new ModuleIOTalonFXS(TunerConstants.BackRight));
+        indexer = new IndexerSubsystem(new IndexerIOReal());
         break;
 
       case SIM:
@@ -165,6 +171,8 @@ public class RobotContainer {
         //     new ElevatorSubsystem(
         //         new ElevatorIOSim()); // new ElevatorSubsystem(new ElevatorIOSim());
 
+        indexer = new IndexerSubsystem(new IndexerIOSim());
+
         break;
 
       default:
@@ -183,6 +191,8 @@ public class RobotContainer {
     //     soup = new SuperstructureSubsystem(new ElevatorIO() {}
     //     // , new ArmIO() {}, new WristIO() {}
     // );
+
+        indexer = new IndexerSubsystem(new IndexerIO() {});
 
         break;
     }
