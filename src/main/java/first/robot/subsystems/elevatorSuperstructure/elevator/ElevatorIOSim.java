@@ -147,8 +147,6 @@ public class ElevatorIOSim implements ElevatorIO {
 
   @Override
   public void updateConfig() {
-    leaderTalon.getConfigurator().apply(ElevatorConstants.talonFXConfigs);
+    leaderTalon.getConfigurator().apply(ElevatorConstants.talonFXConfigs.Slot0);
   }
 }
-// TODO: ask for help on the sim part, this IO structure isnt one im familiar
-// with and idk what is right/wrong

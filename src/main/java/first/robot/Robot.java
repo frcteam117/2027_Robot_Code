@@ -65,6 +65,7 @@ public class Robot extends LoggedRobot {
     }
 
     // Start AdvantageKit logger
+    Logger.setTunablePrefix("/Tuning");
     Logger.start();
 
     // Instantiate our RobotContainer. This will perform all our button bindings,

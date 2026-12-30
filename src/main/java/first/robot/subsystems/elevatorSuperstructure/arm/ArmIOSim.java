@@ -8,6 +8,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.sim.ChassisReference;
 import com.ctre.phoenix6.sim.TalonFXSimState;
 import org.wpilib.math.system.Models;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.system.RobotController;
 import org.wpilib.system.Timer;
 import org.wpilib.units.measure.Voltage;
@@ -38,10 +39,10 @@ public class ArmIOSim implements ArmIO {
     var talonSimModel = getTalonSimModel();
 
     inputs.connected = true;
-    inputs.positionRotations = talonSimModel.getAngularPosition() / (Math.PI * 2); // convert radians -> rotations
+    inputs.positionRotations = UnitConversions.radiansToRotations(talonSimModel.getAngularPosition());
     // this is in RPS, is RPM better?
     inputs.velocityRotationsPerSec =
-        talonSimModel.getAngularVelocity() / (Math.PI * 2); // convert radians/s -> rotations/s
+        UnitConversions.radiansPerSecondToRotationsPerMinute(talonSimModel.getAngularVelocity()) * 60; // convert rpm -> rps
     // the interwebs says appliedVolts is the same as InputVoltage here, i hope it's right
     inputs.appliedVolts = talonSimModel.getInputVoltage();
     inputs.currentAmps = Math.abs(talonSimModel.getMotorCurrent());
@@ -100,6 +101,6 @@ public class ArmIOSim implements ArmIO {
 
   @Override
   public void updateConfig() {
-    talon.getConfigurator().apply(ArmConstants.talonFXConfigs);
+    talon.getConfigurator().apply(ArmConstants.talonFXConfigs.Slot0);
   }
 }

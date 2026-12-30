@@ -12,10 +12,12 @@ import com.ctre.phoenix6.signals.GravityTypeValue;
 public class ArmConstants {
   public static final int CANID = 17;
   public static final double gearRatio = 3.0;
-  public static final double maxRotations = 1.278;
+  public static final double maxRotations = 0.6;
   public static final double allowedPositionErrorRots = 0.02;
+  public static final double mechanismLength = 0.3362503308; // in m
+  public static final double mechanismHeight = 0.0508; // in m
   // 460 / 360; // these 2 are in mechanism rotations (NOT geared up)
-  public static final double minRotations = 0.681; // 245 / 360;
+  public static final double minRotations = -0.25; // 245 / 360;
   public static final double rotRate = 0.1; // TODO: adjust when testing for vel changes
   // this is desired cruise velocity
 
@@ -25,7 +27,7 @@ public class ArmConstants {
 
   public static TalonFXConfiguration talonFXConfigs = new TalonFXConfiguration();
 
-  public static final String tuningPrefix = "/Tuning/Arm_";
+  public static final String tuningPrefix = "/Arm/";
 
   public static final TunableDouble tunable_kS =
       Tunables.addDouble(tuningPrefix + "kS", 0.007);
@@ -34,14 +36,14 @@ public class ArmConstants {
   public static final TunableDouble tunable_kA =
       Tunables.addDouble(tuningPrefix + "kA", 0.01);
   public static final TunableDouble tunable_kP =
-      Tunables.addDouble(tuningPrefix + "kP", 20); // higher = more accurate (less error)
+      Tunables.addDouble(tuningPrefix + "kP", 5); // higher = more accurate (less error)
   // no kI
   public static final TunableDouble tunable_kD =
       Tunables.addDouble(tuningPrefix + "kD", 0.0001);
   public static final TunableDouble tunable_kG =
       Tunables.addDouble(tuningPrefix + "kG", 0.2);
   // set slot 0 gains
-  public ArmConstants() {
+  static {
     var slot0Configs = talonFXConfigs.Slot0;
     // FIX ALL THE VALUES THEY ARE WRONG
     slot0Configs.kS = tunable_kS.getAsDouble(); // Add 0.25 V output to overcome static friction

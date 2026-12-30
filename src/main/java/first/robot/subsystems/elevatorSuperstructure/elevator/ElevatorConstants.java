@@ -10,12 +10,15 @@ import com.ctre.phoenix6.signals.GravityTypeValue;
 public class ElevatorConstants {
   public static final int leaderCANID = 15;
   public static final int followerCANID = 14;
-  // TODO: adjust these for the in -> rot calculation
   public static final double topRotations =
-      24.45; // probably incorrect value, maybe must divide by 3. or measure manually
-  //   public static final int midRotations = 50; // these 3 are in mechanism rotations (NOT geared
-  // down)
-public static final double mechanismMass = 5; // in kg
+      24.45;
+  public static final double xOffsetFromOrigin = 0.0635; // in m
+  // GUESSING ON THIS: ADD ACTUAL VALUE FROM CAD VVV
+  public static final double zOffsetFromBellypan = 0.0635*2.5; // in m
+  public static final double mechanismHeight = 1.1161829086; // in m
+  public static final double mechanismWidth = 0.0508; // in m
+  
+  public static final double mechanismMass = 5; // in kg
   public static final double mechanismPulleyRadius = 0.05; // in m
 
   public static final double bottomRotations = 0;
@@ -28,7 +31,7 @@ public static final double mechanismMass = 5; // in kg
   public static final TalonFXConfiguration talonFXConfigs = new TalonFXConfiguration();
   public static final TalonFXConfiguration talonFXFollowerConfigs = new TalonFXConfiguration();
 
-  public static final String tuningPrefix = "/Tuning/Elevator_";
+  public static final String tuningPrefix = "/Elevator/";
 
   public static final TunableDouble tunable_kS =
       Tunables.addDouble(tuningPrefix + "kS", 0);
@@ -44,7 +47,7 @@ public static final double mechanismMass = 5; // in kg
   public static final TunableDouble tunable_kG =
       Tunables.addDouble(tuningPrefix + "kG", 0.28); // 0.0102
   // set slot 0 gains
-  public ElevatorConstants() {
+  static {
     var slot0Configs = talonFXConfigs.Slot0;
     // FIX ALL THE VALUES THEY ARE WRONG
     slot0Configs.kS = tunable_kS.getAsDouble();

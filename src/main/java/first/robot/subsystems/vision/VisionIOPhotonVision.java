@@ -143,7 +143,7 @@ public class VisionIOPhotonVision implements VisionIO {
         // double yawToFuel = Math.atan(pixelOffsetX / fx);
         double lateralOffset = forwardOffset * (pixelOffsetX / fx);
 
-        Translation2d cameraToFuelUnrotated = new Translation2d(lateralOffset, forwardOffset);
+        Translation2d cameraToFuel = new Translation2d(lateralOffset, forwardOffset);
         results.add(
             new TFLiteResult(
                 target.getDetectedObjectConfidence(),
@@ -153,8 +153,8 @@ public class VisionIOPhotonVision implements VisionIO {
                 boxHeight,
                 centerX,
                 centerY,
-                cameraToFuelUnrotated.getX(),
-                cameraToFuelUnrotated.getY()
+                cameraToFuel.getX(),
+                cameraToFuel.getY()
                 // may add Z for other gamepieces not on floor
                 ));
       }

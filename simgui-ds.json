@@ -1,4 +1,5 @@
 {
+  "Keyboard 0 Settings": {"window": {"visible": true}},
   "keyboardJoysticks": [{
     "axisConfig": [{
       "decKey": 546,
@@ -13,17 +14,17 @@
       "keyRate": 0.01
     }],
     "axisCount": 3,
-    "buttonCount": 4,
-    "buttonKeys": [571, 569, 548, 567],
+    "buttonCount": 6,
+    "buttonKeys": [571, 569, 548, 567, 547, 559],
     "povConfig": [{
-      "keyDown": 614,
-      "keyDownLeft": 613,
-      "keyDownRight": 615,
-      "keyLeft": 616,
-      "keyRight": 618,
-      "keyUp": 620,
-      "keyUpLeft": 619,
-      "keyUpRight": 621
+      "keyDown": 541,
+      "keyDownLeft": 542,
+      "keyDownRight": 540,
+      "keyLeft": 543,
+      "keyRight": 539,
+      "keyUp": 537,
+      "keyUpLeft": 544,
+      "keyUpRight": 538
     }],
     "povCount": 1
   }, {

@@ -109,6 +109,6 @@ public class WristIOSim implements WristIO {
 
   @Override
   public void updateConfig() {
-    talon.getConfigurator().apply(WristConstants.talonFXConfigs);
+    talon.getConfigurator().apply(WristConstants.talonFXConfigs.Slot0);
   }
 }
