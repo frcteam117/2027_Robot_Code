@@ -12,7 +12,7 @@ public class WristConstants {
   public static final double mechanismLength = 0.1950805344; // in m
   public static final double maxRotations = 0.5;
   public static final double mechanismHeight = 0.0508; // in m
-  public static final double allowedPositionErrorRots = 0.02;
+  public static final double allowedPositionErrorRots = 0.002;
   // 385 / 360; // these 3 are in mechanism rotations (NOT geared up)
   public static final double minRotations = -0.5;
   public static final double rotRate = 0.05; // TODO: adjust when testing for vel changes
@@ -32,7 +32,7 @@ public class WristConstants {
   public static final TunableDouble tunable_kA =
       Tunables.addDouble(tuningPrefix + "kA", 0.01);
   public static final TunableDouble tunable_kP =
-      Tunables.addDouble(tuningPrefix + "kP", 5); // higher = more accurate (less error)
+      Tunables.addDouble(tuningPrefix + "kP", 36); // higher = more accurate (less error)
   // no kI
   public static final TunableDouble tunable_kD =
       Tunables.addDouble(tuningPrefix + "kD", 0.0001);

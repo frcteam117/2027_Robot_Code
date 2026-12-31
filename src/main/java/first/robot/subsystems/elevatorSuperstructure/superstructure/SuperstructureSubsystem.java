@@ -46,6 +46,20 @@ public class SuperstructureSubsystem extends SubsystemBase {
     arm.getIO().setPosition(arm.getInputs().getNextPositionRotations());
 
     wrist.getIO().setPosition(wrist.getInputs().getNextPositionRotations());
+    //
+    double nextElevatorRots = 
+          elevator.getInputs().getPositionRotations() +
+          elevator.getInputs().getVelocityRotationsPerSec() * 0.02;
+
+    double nextArmRots = 
+          arm.getInputs().getPositionRotations() +
+          arm.getInputs().getVelocityRotationsPerSec() * 0.02;
+
+    double nextWristRots = 
+          wrist.getInputs().getPositionRotations() +
+          wrist.getInputs().getVelocityRotationsPerSec() * 0.02;
+    // update simulation values for soup collision sim
+    SuperstructureCommands.simulateSuperstructure(nextElevatorRots, nextArmRots, nextWristRots);
   }
 
   public SuperstructureInputs getInputs() {
@@ -81,12 +95,12 @@ public class SuperstructureSubsystem extends SubsystemBase {
   public Command RequestRaiseElevator(SuperstructureSubsystem soup) {
     return soup.run(
       () -> RequestElevatorPosition(
-      elevator.getInputs().getNextPositionRotations() + ElevatorConstants.rotRate * 0.02));
+      elevator.getInputs().getNextPositionRotations() + ElevatorConstants.rotRate * 0.05));
   }
   public Command RequestLowerElevator(SuperstructureSubsystem soup) {
     return soup.run(
       () -> RequestElevatorPosition(
-      elevator.getInputs().getNextPositionRotations() - ElevatorConstants.rotRate * 0.02));
+      elevator.getInputs().getNextPositionRotations() - ElevatorConstants.rotRate * 0.05));
   }
 
   //===
@@ -119,15 +133,17 @@ public class SuperstructureSubsystem extends SubsystemBase {
   public Command RequestRaiseArm(SuperstructureSubsystem soup) {
     return soup.run(
       () -> RequestArmPosition(
-      arm.getInputs().getNextPositionRotations() + ArmConstants.rotRate * 0.02));
+      arm.getInputs().getNextPositionRotations() + ArmConstants.rotRate * 0.05));
   }
   public Command RequestLowerArm(SuperstructureSubsystem soup) {
     return soup.run(
       () -> RequestArmPosition(
-      arm.getInputs().getNextPositionRotations() - ArmConstants.rotRate * 0.02));
+      arm.getInputs().getNextPositionRotations() - ArmConstants.rotRate * 0.05));
   }
 
   //===
+  // NOTE: if the tuning values are dif in sim,
+  // replace getPositionRotations with getNextPositionRotations to test simulation :3
   public void RequestWristPosition(double requestedRots) {
       Logger.recordOutput("Wrist/RequestedPositionRotations",requestedRots);
       //===
@@ -156,12 +172,12 @@ public class SuperstructureSubsystem extends SubsystemBase {
   public Command RequestRaiseWrist(SuperstructureSubsystem soup) {
     return soup.run(
       () -> RequestWristPosition(
-      wrist.getInputs().getNextPositionRotations() + WristConstants.rotRate * 0.02));
+      wrist.getInputs().getNextPositionRotations() + WristConstants.rotRate * 0.05));
   }
   public Command RequestLowerWrist(SuperstructureSubsystem soup) {
     return soup.run(
       () -> RequestWristPosition(
-      wrist.getInputs().getNextPositionRotations() - WristConstants.rotRate * 0.02));
+      wrist.getInputs().getNextPositionRotations() - WristConstants.rotRate * 0.05));
   }
 
   //===

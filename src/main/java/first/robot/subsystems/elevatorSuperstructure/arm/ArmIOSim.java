@@ -14,6 +14,7 @@ import org.wpilib.system.Timer;
 import org.wpilib.units.measure.Voltage;
 import org.wpilib.simulation.*;
 import first.robot.generated.TunerConstants;
+
 import org.wpilib.math.system.DCMotor;
 
 public class ArmIOSim implements ArmIO {
@@ -39,10 +40,10 @@ public class ArmIOSim implements ArmIO {
     var talonSimModel = getTalonSimModel();
 
     inputs.connected = true;
-    inputs.positionRotations = UnitConversions.radiansToRotations(talonSimModel.getAngularPosition());
+    inputs.positionRotations = talonSimModel.getAngularPosition() / (Math.PI * 2); // convert radians -> rotations
     // this is in RPS, is RPM better?
     inputs.velocityRotationsPerSec =
-        UnitConversions.radiansPerSecondToRotationsPerMinute(talonSimModel.getAngularVelocity()) * 60; // convert rpm -> rps
+        talonSimModel.getAngularVelocity() / (Math.PI * 2); // convert radians/s -> rotations/s
     // the interwebs says appliedVolts is the same as InputVoltage here, i hope it's right
     inputs.appliedVolts = talonSimModel.getInputVoltage();
     inputs.currentAmps = Math.abs(talonSimModel.getMotorCurrent());
@@ -54,21 +55,31 @@ public class ArmIOSim implements ArmIO {
     talonFXSim.setSupplyVoltage(RobotController.getBatteryVoltage());
 
     // get the motor voltage of the TalonFX
-    var motorVoltage = talonFXSim.getMotorVoltageMeasure().in(Volts);
+    var motorVoltage = talonFXSim.getMotorVoltageMeasure();
 
     // use the motor voltage to calculate new position and velocity
     // using WPILib's DCMotorSim class for physics simulation
-    talonSimModel.setInputVoltage(motorVoltage);
+    // if (inputs.positionRotations > ArmConstants.topRotations) {
+    //   inputs.positionRotations = ArmConstants.topRotations;
+    //   talonSimModel.setInputVoltage(0);
+    // } else if (inputs.positionRotations < ArmConstants.bottomRotations) {
+    //   inputs.positionRotations = ArmConstants.bottomRotations;
+    //   talonSimModel.setInputVoltage(0);
+    // } else {
+    //   talonSimModel.setInputVoltage(motorVoltage.in(Volts));
     // }
-    talonSimModel.update(0.020);
+    talonSimModel.setInputVoltage(motorVoltage.in(Volts));
+    talonSimModel.update(0.020); // assume 20 ms loop time
 
     // apply the new rotor position and velocity to the TalonFX;
     // note that this is rotor position/velocity (before gear ratio), but
     // DCMotorSim returns mechanism position/velocity (after gear ratio)
     talonFXSim.setRawRotorPosition(
-        talonSimModel.getAngularPosition() * (ArmConstants.gearRatio));
-    talonFXSim.setRotorVelocity(talonSimModel.getAngularVelocity() * (ArmConstants.gearRatio));
+        UnitConversions.radiansToRotations(talonSimModel.getAngularPosition()) * (ArmConstants.gearRatio));
+    talonFXSim.setRotorVelocity(
+        UnitConversions.radiansToRotations(talonSimModel.getAngularVelocity()) * (ArmConstants.gearRatio));
   }
+
   //   @Override
   //   public void setOpenLoop(double output) {
   //     elevatorClosedLoop = false;
@@ -84,7 +95,6 @@ public class ArmIOSim implements ArmIO {
 
   @Override
   public void setPosition(double rotations) {
-
     final MotionMagicVoltage m_request = new MotionMagicVoltage(0);
     // configure using gear ratios on real elevator, then make specific commands
     talon.setControl(m_request.withPosition(rotations));

@@ -13,7 +13,7 @@ public class ArmConstants {
   public static final int CANID = 17;
   public static final double gearRatio = 3.0;
   public static final double maxRotations = 0.6;
-  public static final double allowedPositionErrorRots = 0.02;
+  public static final double allowedPositionErrorRots = 0.002;
   public static final double mechanismLength = 0.3362503308; // in m
   public static final double mechanismHeight = 0.0508; // in m
   // 460 / 360; // these 2 are in mechanism rotations (NOT geared up)
@@ -36,7 +36,7 @@ public class ArmConstants {
   public static final TunableDouble tunable_kA =
       Tunables.addDouble(tuningPrefix + "kA", 0.01);
   public static final TunableDouble tunable_kP =
-      Tunables.addDouble(tuningPrefix + "kP", 5); // higher = more accurate (less error)
+      Tunables.addDouble(tuningPrefix + "kP", 36); // higher = more accurate (less error)
   // no kI
   public static final TunableDouble tunable_kD =
       Tunables.addDouble(tuningPrefix + "kD", 0.0001);

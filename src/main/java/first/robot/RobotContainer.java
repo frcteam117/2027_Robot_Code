@@ -267,14 +267,14 @@ private final TargetManager targetManager;
 
     // controller.dpadLeft().whileTrue(claw.runForward(claw));
 
-    controller.button(0).whileTrue(soup.RequestLowerArm(soup));
-    controller.button(1).whileTrue(soup.RequestRaiseArm(soup));
+    controller.button(0).whileTrue(soup.RequestRaiseElevator(soup));
+    controller.button(1).whileTrue(soup.RequestLowerElevator(soup));
     //
-    controller.button(2).whileTrue(soup.RequestLowerWrist(soup));
-    controller.button(3).whileTrue(soup.RequestRaiseWrist(soup));
+    controller.button(2).whileTrue(soup.RequestRaiseArm(soup));
+    controller.button(3).whileTrue(soup.RequestLowerArm(soup));
 
-    controller.button(4).whileTrue(soup.RequestRaiseElevator(soup));
-    controller.button(5).whileTrue(soup.RequestLowerElevator(soup));
+    controller.button(4).whileTrue(soup.RequestRaiseWrist(soup));
+    controller.button(5).whileTrue(soup.RequestLowerWrist(soup));
   }
 
   /**
