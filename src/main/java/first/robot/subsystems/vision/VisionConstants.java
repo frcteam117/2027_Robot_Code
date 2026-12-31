@@ -47,7 +47,7 @@ public class VisionConstants {
   // 0,1=thriftiestcam, 2=thriftycam
   // TODO: verify these resolutions
   public static double[][] cameraResolutions = {
-    {640, 480}, {800, 600}, {640, 480}
+    {640, 480}, {320, 240}, {640, 480}
   }; // width, height in pixels;
   public static double[] cameraFocalLengths = new double[] {0.0021, 0.0021, 0.0041}; // in meters
   public static double[] cameraSensorDiameters = new double[] {0.014, 0.014, 0.014}; // in meters

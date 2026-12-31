@@ -304,6 +304,9 @@ public class DriveCommands {
             drive,
             () -> {
               Pose2d pose = poseSupplier.get();
+              if (pose == null) {
+                return null;
+              }
               // gets angle from robot to object
               double alignedRot =
                   Math.atan2(
@@ -332,6 +335,6 @@ public class DriveCommands {
   }
 
   public static Command driveToClosestFuel(Drive drive, Supplier<Pose2d> poseSupplier) {
-    return driveAndAlignToTarget(drive, poseSupplier, VisionConstants.fuelDiameter * 4);
+    return driveAndAlignToTarget(drive, () -> poseSupplier.get(), VisionConstants.fuelDiameter * 4);
   }
 }

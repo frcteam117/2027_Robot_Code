@@ -74,7 +74,7 @@ private final TargetManager targetManager;
   private final Vision vision;
   
   private final RangeSubsystem range;
-  private final SuperstructureSubsystem soup;
+//   private final SuperstructureSubsystem soup;
 //   private final ClawSubsystem claw;
 
   // Controller
@@ -113,11 +113,11 @@ private final TargetManager targetManager;
 
         range = new RangeSubsystem(new RangeIOCanRange());
         // claw = new ClawSubsystem(new ClawIOTalonFX());
-        soup =
-            new SuperstructureSubsystem(
-                new ElevatorIOTalonFX(), 
-                new ArmIOTalonFX(), new WristIOTalonFX()
-            );
+        // soup =
+        //     new SuperstructureSubsystem(
+        //         new ElevatorIOTalonFX(), 
+        //         new ArmIOTalonFX(), new WristIOTalonFX()
+        //     );
         // The ModuleIOTalonFXS implementation provides an example implementation for
         // TalonFXS controller connected to a CANdi with a PWM encoder. The
         // implementations
@@ -161,8 +161,8 @@ private final TargetManager targetManager;
         range = null;
 
         // claw = new ClawSubsystem(new ClawIOSim());
-        soup = new SuperstructureSubsystem(
-            new ElevatorIOSim(), new ArmIOSim(), new WristIOSim());
+        // soup = new SuperstructureSubsystem(
+        //     new ElevatorIOSim(), new ArmIOSim(), new WristIOSim());
 
         // TODO: vvv implement real sim IO
         // elevator =
@@ -188,7 +188,7 @@ private final TargetManager targetManager;
 
         range = new RangeSubsystem(new RangeIO() {});
         // claw = new ClawSubsystem(new ClawIO() {});
-        soup = new SuperstructureSubsystem(new ElevatorIO() {}, new ArmIO() {}, new WristIO() {});
+        // soup = new SuperstructureSubsystem(new ElevatorIO() {}, new ArmIO() {}, new WristIO() {});
 
         break;
     }
@@ -267,14 +267,14 @@ private final TargetManager targetManager;
 
     // controller.dpadLeft().whileTrue(claw.runForward(claw));
 
-    controller.button(0).whileTrue(soup.RequestRaiseElevator(soup));
-    controller.button(1).whileTrue(soup.RequestLowerElevator(soup));
-    //
-    controller.button(2).whileTrue(soup.RequestRaiseArm(soup));
-    controller.button(3).whileTrue(soup.RequestLowerArm(soup));
+    // controller.button(0).whileTrue(soup.RequestRaiseElevator(soup));
+    // controller.button(1).whileTrue(soup.RequestLowerElevator(soup));
+    // //
+    // controller.button(2).whileTrue(soup.RequestRaiseArm(soup));
+    // controller.button(3).whileTrue(soup.RequestLowerArm(soup));
 
-    controller.button(4).whileTrue(soup.RequestRaiseWrist(soup));
-    controller.button(5).whileTrue(soup.RequestLowerWrist(soup));
+    // controller.button(4).whileTrue(soup.RequestRaiseWrist(soup));
+    // controller.button(5).whileTrue(soup.RequestLowerWrist(soup));
   }
 
   /**

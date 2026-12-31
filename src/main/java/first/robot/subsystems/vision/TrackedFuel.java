@@ -63,10 +63,8 @@ public class TrackedFuel {
       for (int i = trackedFuel.size() - 1; i >= 0; i--) {
         var fuel = trackedFuel.get(i);
         double timeSinceSeen = RobotController.getTime() - fuel.lastSeenTimeStamp;
-        if (timeSinceSeen > 3e6) { // 3 million microseconds
-          if (!(trackedFuel.size() < 2)) {
+        if (timeSinceSeen > 3e+9) { // 3 billion nanoseconds (sidenote, why does it count in NANOSECONDS????)
             trackedFuel.remove(i);
-          }
         }
       }
     }
