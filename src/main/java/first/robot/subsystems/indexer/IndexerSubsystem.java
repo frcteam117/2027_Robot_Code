@@ -34,7 +34,7 @@ public class IndexerSubsystem extends SubsystemBase {
 
     io.updateInputs(inputs);
     Logger.processInputs("Indexer", inputs);
-    Logger.recordOutput("Indexer/goalRPS", goalVelocity);
+    Logger.recordOutput("Indexer/goalRPS", goalVelocity);//This goes to the wrong place lol
   }
 
   public void setVelocity(double velocity) {

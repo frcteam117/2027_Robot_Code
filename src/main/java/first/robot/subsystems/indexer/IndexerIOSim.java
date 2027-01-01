@@ -12,6 +12,7 @@ import org.wpilib.system.RobotController;
 
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.sim.TalonFXSimState;
 
 import first.robot.generated.TunerConstants;
 import first.robot.subsystems.claw.ClawConstants;
@@ -19,12 +20,14 @@ import first.robot.subsystems.claw.ClawConstants;
 public class IndexerIOSim implements IndexerIO {
   private final TalonFX talon;
   private final FlywheelSim simModel = new FlywheelSim(
-    Models.angularVelocityFromPhysicalConstants(
-    DCMotor.getKrakenX60(1), IndexerConstants.simMOI, IndexerConstants.gearRatio),
-    DCMotor.getKrakenX60(1));
+      Models.angularVelocityFromPhysicalConstants(
+          DCMotor.getKrakenX60(1), IndexerConstants.simMOI, IndexerConstants.gearRatio),
+      DCMotor.getKrakenX60(1));
 
   public IndexerIOSim() {
     talon = new TalonFX(IndexerConstants.CAN_ID, IndexerConstants.kCANBus);
+    talon.getSimState().setMotorType(TalonFXSimState.MotorType.KrakenX60);
+    
 
     talon.getConfigurator().apply(IndexerConstants.talonFXConfigs);
   }
@@ -59,8 +62,8 @@ public class IndexerIOSim implements IndexerIO {
 
   @Override
   public void setVoltage(double voltage) {
-   voltage = Math.clamp(voltage, -12, 12);
-   talon.setVoltage(voltage);
+    voltage = Math.clamp(voltage, -12, 12);
+    talon.setVoltage(voltage);
   }
 
   @Override

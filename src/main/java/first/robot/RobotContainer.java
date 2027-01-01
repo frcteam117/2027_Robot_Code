@@ -49,6 +49,7 @@ import first.robot.subsystems.elevatorSuperstructure.wrist.WristConstants;
 import first.robot.subsystems.elevatorSuperstructure.wrist.WristIO;
 import first.robot.subsystems.elevatorSuperstructure.wrist.WristIOSim;
 import first.robot.subsystems.elevatorSuperstructure.wrist.WristIOTalonFX;
+import first.robot.subsystems.indexer.IndexerCommands;
 import first.robot.subsystems.indexer.IndexerIO;
 import first.robot.subsystems.indexer.IndexerIOReal;
 import first.robot.subsystems.indexer.IndexerIOSim;
@@ -264,7 +265,10 @@ private final TargetManager targetManager;
                         .getTrackedFuel()
                         .getFuelPoseFromID(targetManager.getClosestFuelID()))));
     // Switch to X pattern when X button is pressed
-    controller.leftBumper().onTrue(Commands.runOnce(drive::stopWithX, drive));
+    //controller.leftBumper().onTrue(Commands.runOnce(drive::stopWithX, drive));
+    
+    indexer.setDefaultCommand(IndexerCommands.stop(indexer));
+    controller.button(1).whileTrue(IndexerCommands.runForwardSlow(indexer));
 
     // Reset gyro to 0° when B button is pressed
     controller

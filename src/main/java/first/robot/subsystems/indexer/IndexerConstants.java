@@ -15,8 +15,11 @@ import first.robot.generated.TunerConstants;
 public class IndexerConstants {
   public static final CANBus kCANBus = TunerConstants.kCANBus1; // TODO: THIS MIGHT BE WRONG
   public static final int CAN_ID = 62; // TODO: THIS IS WRONG
-  public static final double simMOI = 62; // TODO: THIS IS ALSO WRONG
-  public static final double gearRatio = 62; // TODO: ALSO WRONG BUT 67
+  public static final double simMOI = 0.005; // TODO: THIS IS ALSO WRONG
+  public static final double gearRatio = 3; // TODO: ALSO WRONG
+
+  public static final double fastSpeed = 67; // TODO: WRONG AS WELL
+  public static final double slowSpeed = 21; // TODO: YEAH THIS IS WRONG
 
   public static final TalonFXConfiguration talonFXConfigs = new TalonFXConfiguration();
   public static final CurrentLimitsConfigs currentLimits = new CurrentLimitsConfigs();
@@ -31,10 +34,10 @@ public class IndexerConstants {
   public static final TunableDouble tunable_kD;
 
   static {
-    final String tuningPrefix = "/Tuning/Indexer/";
+    final String tuningPrefix = "Indexer/";
     switch (Constants.currentMode) {
       case REAL:
-        tunable_kS = Tunables.addDouble(tuningPrefix + "kS", 0.05);//TODO: Yeah the pid is obviously wrong as well...
+        tunable_kS = Tunables.addDouble(tuningPrefix + "kS", 0.05);// TODO: Yeah the pid is obviously wrong as well...
         tunable_kV = Tunables.addDouble(tuningPrefix + "kV", 0.12);
         tunable_kA = Tunables.addDouble(tuningPrefix + "kA", 0.01);
         tunable_kP = Tunables.addDouble(tuningPrefix + "kP", 0.1);
@@ -67,8 +70,9 @@ public class IndexerConstants {
     slot0Configs.kP = tunable_kP.getAsDouble();
     slot0Configs.kI = tunable_kI.getAsDouble();
     slot0Configs.kD = tunable_kD.getAsDouble();
-
-    currentLimits.StatorCurrentLimit = 5; // TODO: MORE WRONG STUFF
+    
+    talonFXConfigs.Feedback.SensorToMechanismRatio = gearRatio;
+    currentLimits.StatorCurrentLimit = 67; // TODO: MORE WRONG STUFF
     talonFXConfigs.withCurrentLimits(currentLimits);
     talonFXConfigs.withSlot0(slot0Configs);
   }
