@@ -9,6 +9,7 @@ public interface IndexerIO {
     public double measuredRPS = 0;
     public double appliedVolts = 0;
     public double currentAmps = 0;
+    public double goalRPS = 0;
   }
 
   public default void updateConfig() {}
