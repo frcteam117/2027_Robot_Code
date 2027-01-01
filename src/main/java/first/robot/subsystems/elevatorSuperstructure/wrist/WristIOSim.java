@@ -10,6 +10,7 @@ import com.ctre.phoenix6.sim.ChassisReference;
 import com.ctre.phoenix6.sim.TalonFXSimState;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.Models;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.system.RobotController;
 import org.wpilib.system.Timer;
 import org.wpilib.simulation.DCMotorSim;
@@ -73,9 +74,9 @@ public class WristIOSim implements WristIO {
     // note that this is rotor position/velocity (before gear ratio), but
     // DCMotorSim returns mechanism position/velocity (after gear ratio)
     talonFXSim.setRawRotorPosition(
-        talonSimModel.getAngularPosition() * (WristConstants.gearRatio));
+        UnitConversions.radiansToRotations(talonSimModel.getAngularPosition()) * (WristConstants.gearRatio));
     talonFXSim.setRotorVelocity(
-        talonSimModel.getAngularVelocity() * (WristConstants.gearRatio));
+        UnitConversions.radiansToRotations(talonSimModel.getAngularVelocity()) * (WristConstants.gearRatio));
   }
 
   //   @Override
@@ -109,6 +110,6 @@ public class WristIOSim implements WristIO {
 
   @Override
   public void updateConfig() {
-    talon.getConfigurator().apply(WristConstants.talonFXConfigs);
+    talon.getConfigurator().apply(WristConstants.talonFXConfigs.Slot0);
   }
 }

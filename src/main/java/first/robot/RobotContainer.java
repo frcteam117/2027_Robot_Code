@@ -7,7 +7,7 @@
 
 package first.robot;
 
-import com.pathplanner.lib.auto.AutoBuilder;
+// import com.pathplanner.lib.auto.AutoBuilder;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.tunable.Selectable;
@@ -53,6 +53,7 @@ import first.robot.subsystems.indexer.IndexerIO;
 import first.robot.subsystems.indexer.IndexerIOReal;
 import first.robot.subsystems.indexer.IndexerIOSim;
 import first.robot.subsystems.indexer.IndexerSubsystem;
+import first.robot.subsystems.vision.TargetManager;
 import first.robot.subsystems.vision.Vision;
 import first.robot.subsystems.vision.VisionConstants;
 import first.robot.subsystems.vision.VisionIO;
@@ -71,12 +72,13 @@ public class RobotContainer {
   private final ArmConstants armConstants = new ArmConstants();
   private final WristConstants wristConstants = new WristConstants();
 
+private final TargetManager targetManager;
   // Subsystems
   private final Drive drive;
   private final Vision vision;
+  
   private final RangeSubsystem range;
   private final IndexerSubsystem indexer;
-  // private final ElevatorSubsystem elevator;
 //   private final SuperstructureSubsystem soup;
 //   private final ClawSubsystem claw;
 
@@ -84,10 +86,11 @@ public class RobotContainer {
   private final CommandGamepad controller = new CommandGamepad(0);
 
   // Dashboard inputs
-  private final Selectable<Command> autoChooser;
+//   private final Selectable<Command> autoChooser;
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
+    targetManager = new TargetManager();
     switch (Constants.currentMode) {
       case REAL:
         // Real robot, instantiate hardware IO implementations
@@ -95,6 +98,7 @@ public class RobotContainer {
         // a CANcoder
         drive =
             new Drive(
+                targetManager::updateTargetManagerRobotPose,
                 new GyroIOPigeon2(),
                 new ModuleIOTalonFX(TunerConstants.FrontLeft),
                 new ModuleIOTalonFX(TunerConstants.FrontRight),
@@ -102,24 +106,23 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.BackRight));
         vision =
             new Vision(
+                targetManager,
                 drive::addVisionMeasurement,
                 new VisionIOPhotonVision(
-                    VisionConstants.camera0Name, VisionConstants.robotToCamera0),
+                    VisionConstants.cameraNames[0], VisionConstants.robotToCameras[0]),
                 new VisionIOPhotonVision(
-                    VisionConstants.camera1Name, VisionConstants.robotToCamera1),
+                    VisionConstants.cameraNames[1], VisionConstants.robotToCameras[1]),
                 new VisionIOPhotonVision(
-                    VisionConstants.camera2Name, VisionConstants.robotToCamera2)
+                    VisionConstants.cameraNames[2], VisionConstants.robotToCameras[2])
                     );
 
         range = new RangeSubsystem(new RangeIOCanRange());
         // claw = new ClawSubsystem(new ClawIOTalonFX());
         // soup =
         //     new SuperstructureSubsystem(
-        //         new ElevatorIOTalonFX()
-        //         // , 
-        //         // new ArmIOTalonFX(), new WristIOTalonFX()
+        //         new ElevatorIOTalonFX(), 
+        //         new ArmIOTalonFX(), new WristIOTalonFX()
         //     );
-        // elevator = new ElevatorSubsystem(new ElevatorIOTalonFX() {});
         // The ModuleIOTalonFXS implementation provides an example implementation for
         // TalonFXS controller connected to a CANdi with a PWM encoder. The
         // implementations
@@ -144,6 +147,7 @@ public class RobotContainer {
         // Sim robot, instantiate physics sim IO implementations
         drive =
             new Drive(
+                targetManager::updateTargetManagerRobotPose,
                 new GyroIO() {},
                 new ModuleIOSim(TunerConstants.FrontLeft),
                 new ModuleIOSim(TunerConstants.FrontRight),
@@ -151,20 +155,20 @@ public class RobotContainer {
                 new ModuleIOSim(TunerConstants.BackRight));
         vision =
             new Vision(
+                targetManager,
                 drive::addVisionMeasurement,
-                new VisionIOPhotonVisionSim(
-                    VisionConstants.camera0Name, VisionConstants.robotToCamera0, drive::getPose),
-                new VisionIOPhotonVisionSim(
-                    VisionConstants.camera1Name, VisionConstants.robotToCamera1, drive::getPose),
-                new VisionIOPhotonVisionSim(
-                    VisionConstants.camera2Name, VisionConstants.robotToCamera2, drive::getPose)
+                new VisionIOPhotonVision(
+                    VisionConstants.cameraNames[0], VisionConstants.robotToCameras[0]),
+                new VisionIOPhotonVision(
+                    VisionConstants.cameraNames[1], VisionConstants.robotToCameras[1]),
+                new VisionIOPhotonVision(
+                    VisionConstants.cameraNames[2], VisionConstants.robotToCameras[2])
                 );
         range = null;
 
         // claw = new ClawSubsystem(new ClawIOSim());
-    //     soup = new SuperstructureSubsystem(new ElevatorIOSim()
-    //     // , new ArmIOSim(), new WristIOSim()
-    // );
+        // soup = new SuperstructureSubsystem(
+        //     new ElevatorIOSim(), new ArmIOSim(), new WristIOSim());
 
         // TODO: vvv implement real sim IO
         // elevator =
@@ -179,12 +183,16 @@ public class RobotContainer {
         // Replayed robot, disable IO implementations
         drive =
             new Drive(
+                targetManager::updateTargetManagerRobotPose,
                 new GyroIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {},
                 new ModuleIO() {});
-        vision = new Vision(drive::addVisionMeasurement, new VisionIO[] {});
+        vision = new Vision(
+            targetManager,
+            drive::addVisionMeasurement, 
+            new VisionIO[] {});
 
         range = new RangeSubsystem(new RangeIO() {});
         // claw = new ClawSubsystem(new ClawIO() {});
@@ -197,23 +205,23 @@ public class RobotContainer {
         break;
     }
     //
-    autoChooser = AutoBuilder.buildAutoChooser();
+    // autoChooser = AutoBuilder.buildAutoChooser();
 
     // Set up SysId routines
-    autoChooser.add(
-        "Drive Wheel Radius Characterization", DriveCommands.wheelRadiusCharacterization(drive));
-    autoChooser.add(
-        "Drive Simple FF Characterization", DriveCommands.feedforwardCharacterization(drive));
-    autoChooser.add(
-        "Drive SysId (Quasistatic Forward)",
-        drive.sysIdQuasistatic(SysIdRoutine.Direction.FORWARD));
-    autoChooser.add(
-        "Drive SysId (Quasistatic Reverse)",
-        drive.sysIdQuasistatic(SysIdRoutine.Direction.REVERSE));
-    autoChooser.add(
-        "Drive SysId (Dynamic Forward)", drive.sysIdDynamic(SysIdRoutine.Direction.FORWARD));
-    autoChooser.add(
-        "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.REVERSE));
+    // autoChooser.add(
+    //     "Drive Wheel Radius Characterization", DriveCommands.wheelRadiusCharacterization(drive));
+    // autoChooser.add(
+    //     "Drive Simple FF Characterization", DriveCommands.feedforwardCharacterization(drive));
+    // autoChooser.add(
+    //     "Drive SysId (Quasistatic Forward)",
+    //     drive.sysIdQuasistatic(SysIdRoutine.Direction.FORWARD));
+    // autoChooser.add(
+    //     "Drive SysId (Quasistatic Reverse)",
+    //     drive.sysIdQuasistatic(SysIdRoutine.Direction.REVERSE));
+    // autoChooser.add(
+    //     "Drive SysId (Dynamic Forward)", drive.sysIdDynamic(SysIdRoutine.Direction.FORWARD));
+    // autoChooser.add(
+    //     "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.REVERSE));
 
     // Configure the button bindings
     configureButtonBindings();
@@ -246,6 +254,15 @@ public class RobotContainer {
                 () -> -controller.getLeftX(),
                 () -> Rotation2d.ZERO));
 
+    controller
+        .faceLeft()
+        .onTrue(
+            DriveCommands.driveToClosestFuel(
+                drive,
+                (() ->
+                    targetManager
+                        .getTrackedFuel()
+                        .getFuelPoseFromID(targetManager.getClosestFuelID()))));
     // Switch to X pattern when X button is pressed
     controller.leftBumper().onTrue(Commands.runOnce(drive::stopWithX, drive));
 
@@ -260,19 +277,16 @@ public class RobotContainer {
                     drive)
                 .ignoringDisable(true));
 
-    // controller.povLeft().whileTrue(claw.runForward(claw));
-    //
-    // controller.dpadUp().whileTrue(soup.RaiseElevatorDebugCommand(soup));
-    // controller.dpadDown().whileTrue(soup.LowerElevatorDebugCommand(soup));
-    // controller.povDown().whileTrue(soup.ElevatorBottom(soup));
+    // controller.dpadLeft().whileTrue(claw.runForward(claw));
 
-    // controller.povRight().whileTrue(soup.RequestLowerArm(soup));
-    // controller.povLeft().whileTrue(soup.RequestRaiseArm(soup));
-    // // controller.povDownLeft().whileTrue(soup.ArmUp(soup));
+    // controller.button(0).whileTrue(soup.RequestRaiseElevator(soup));
+    // controller.button(1).whileTrue(soup.RequestLowerElevator(soup));
     // //
-    // controller.triangle().whileTrue(soup.RequestLowerWrist(soup));
-    // controller.circle().whileTrue(soup.RequestRaiseWrist(soup));
-    // controller.cross().whileTrue(soup.RequestWristPosition(soup));
+    // controller.button(2).whileTrue(soup.RequestRaiseArm(soup));
+    // controller.button(3).whileTrue(soup.RequestLowerArm(soup));
+
+    // controller.button(4).whileTrue(soup.RequestRaiseWrist(soup));
+    // controller.button(5).whileTrue(soup.RequestLowerWrist(soup));
   }
 
   /**
@@ -280,7 +294,7 @@ public class RobotContainer {
    *
    * @return the command to run in autonomous
    */
-  public Command getAutonomousCommand() {
-    return autoChooser.getSelected();
-  }
+//   public Command getAutonomousCommand() {
+//     return autoChooser.getSelected();
+//   }
 }

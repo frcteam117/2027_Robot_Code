@@ -9,14 +9,15 @@ import com.ctre.phoenix6.signals.GravityTypeValue;
 public class WristConstants {
   public static final int CANID = 19;
   public static final double gearRatio = 3;
-
-  public static final double maxRotations = 1.069;
-  public static final double allowedPositionErrorRots = 0.02;
+  public static final double mechanismLength = 0.1950805344; // in m
+  public static final double maxRotations = 0.5;
+  public static final double mechanismHeight = 0.0508; // in m
+  public static final double allowedPositionErrorRots = 0.002;
   // 385 / 360; // these 3 are in mechanism rotations (NOT geared up)
-  public static final double minRotations = 0.638; // 230/360;
-  public static final double rotRate = 0.1; // TODO: adjust when testing for vel changes
+  public static final double minRotations = -0.5;
+  public static final double rotRate = 0.05; // TODO: adjust when testing for vel changes
 
-  public static final String tuningPrefix = "/Tuning/Wrist_";
+  public static final String tuningPrefix = "/Wrist/";
 
   // change later, value is incorrect :(
   // length of arm = ???
@@ -31,7 +32,7 @@ public class WristConstants {
   public static final TunableDouble tunable_kA =
       Tunables.addDouble(tuningPrefix + "kA", 0.01);
   public static final TunableDouble tunable_kP =
-      Tunables.addDouble(tuningPrefix + "kP", 20); // higher = more accurate (less error)
+      Tunables.addDouble(tuningPrefix + "kP", 36); // higher = more accurate (less error)
   // no kI
   public static final TunableDouble tunable_kD =
       Tunables.addDouble(tuningPrefix + "kD", 0.0001);
@@ -39,22 +40,22 @@ public class WristConstants {
       Tunables.addDouble(tuningPrefix + "kG", 0.2);
   // TODO: fix
   // set slot 0 gains
-  public WristConstants() {
+  static {
     var slot0Configs = talonFXConfigs.Slot0;
     // FIX ALL THE VALUES THEY ARE WRONG
     slot0Configs.kS = tunable_kS.getAsDouble();
-    ; // Add 0.25 V output to overcome static friction
+     // Add 0.25 V output to overcome static friction
     slot0Configs.kV = tunable_kV.getAsDouble();
-    ; // A velocity target of 1 rps results in 0.12 V output
+     // A velocity target of 1 rps results in 0.12 V output
     slot0Configs.kA = tunable_kA.getAsDouble();
-    ; // An acceleration of 1 rps/s requires 0.01 V output
+     // An acceleration of 1 rps/s requires 0.01 V output
     slot0Configs.kP = tunable_kP.getAsDouble();
-    ; // A position error of 2.5 rotations results in 12 V output
+     // A position error of 2.5 rotations results in 12 V output
     slot0Configs.kI = 0; // no output for integrated error
     slot0Configs.kD = tunable_kD.getAsDouble();
-    ; // A velocity error of 1 rps results in 0.1 V output
+     // A velocity error of 1 rps results in 0.1 V output
     slot0Configs.kG = tunable_kG.getAsDouble();
-    ;
+    
 
     slot0Configs.GravityType = GravityTypeValue.valueOf(1);
 

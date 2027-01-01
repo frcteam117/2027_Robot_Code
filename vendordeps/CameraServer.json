@@ -1,0 +1,74 @@
+{
+  "fileName": "CameraServer.json",
+  "name": "WPILib CameraServer",
+  "version": "1.0.0",
+  "uuid": "19049c8a-7635-4aca-aa7d-1fdde2c10eed",
+  "wpilibVersion": "2027.1-1",
+  "mavenUrls": [],
+  "jsonUrl": "",
+  "javaDependencies": [
+    {
+      "groupId": "org.wpilib.cameraserver",
+      "artifactId": "cameraserver-java",
+      "version": "wpilib"
+    },
+    {
+      "groupId": "org.wpilib.cscore",
+      "artifactId": "cscore-java",
+      "version": "wpilib"
+    }
+  ],
+  "jniDependencies": [
+    {
+      "groupId": "org.wpilib.cscore",
+      "artifactId": "cscore-cpp",
+      "version": "wpilib",
+      "isJar": false,
+      "skipInvalidPlatforms": true,
+      "validPlatforms": [
+        "windowsx86-64",
+        "windowsarm64",
+        "linuxx86-64",
+        "linuxarm64",
+        "linuxsystemcore",
+        "osxuniversal"
+      ]
+    }
+  ],
+  "cppDependencies": [
+    {
+      "groupId": "org.wpilib.cameraserver",
+      "artifactId": "cameraserver-cpp",
+      "version": "wpilib",
+      "libName": "cameraserver",
+      "headerClassifier": "headers",
+      "sharedLibrary": true,
+      "skipInvalidPlatforms": true,
+      "binaryPlatforms": [
+        "windowsx86-64",
+        "windowsarm64",
+        "linuxx86-64",
+        "linuxarm64",
+        "linuxsystemcore",
+        "osxuniversal"
+      ]
+    },
+    {
+      "groupId": "org.wpilib.cscore",
+      "artifactId": "cscore-cpp",
+      "version": "wpilib",
+      "libName": "cscore",
+      "headerClassifier": "headers",
+      "sharedLibrary": true,
+      "skipInvalidPlatforms": true,
+      "binaryPlatforms": [
+        "windowsx86-64",
+        "windowsarm64",
+        "linuxx86-64",
+        "linuxarm64",
+        "linuxsystemcore",
+        "osxuniversal"
+      ]
+    }
+  ]
+}

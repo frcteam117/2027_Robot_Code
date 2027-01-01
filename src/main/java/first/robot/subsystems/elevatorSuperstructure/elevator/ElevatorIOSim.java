@@ -7,6 +7,7 @@
 
 package first.robot.subsystems.elevatorSuperstructure.elevator;
 
+import first.robot.util.CustomConversions;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -14,12 +15,15 @@ import com.ctre.phoenix6.sim.ChassisReference;
 import com.ctre.phoenix6.sim.TalonFXSimState;
 import org.wpilib.system.RobotController;
 import org.wpilib.system.Timer;
+import org.wpilib.units.Unit;
+import org.wpilib.units.Units;
 
 import static org.wpilib.units.Units.Rotations;
 import static org.wpilib.units.Units.Volts;
 
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.Models;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.simulation.*;
 import first.robot.generated.TunerConstants;
 
@@ -31,15 +35,21 @@ public class ElevatorIOSim implements ElevatorIO {
   // private final TalonFX
   //     followerTalon; // = new TalonFX(ElevatorConstants.followerCANID,
   // TunerConstants.kCANBus);
+  
 
-  private final DCMotorSim talonSimModel =
-      new DCMotorSim(
-          Models.linearPositionFromPhysicalConstants(
-              DCMotor.getKrakenX60Foc(1),
-              ElevatorConstants.mechanismMass,
-              ElevatorConstants.mechanismPulleyRadius,
-              ElevatorConstants.gearRatio),
-          DCMotor.getKrakenX60Foc(1));
+  private final ElevatorSim talonSimModel =
+    new ElevatorSim(
+        Models.linearPositionFromPhysicalConstants(
+            DCMotor.getKrakenX60Foc(1),
+            ElevatorConstants.mechanismMass,
+            ElevatorConstants.mechanismPulleyRadius,
+            ElevatorConstants.gearRatio),
+        DCMotor.getKrakenX60Foc(1),
+        CustomConversions.elevatorRotationsToMeters(ElevatorConstants.bottomRotations),
+        CustomConversions.elevatorRotationsToMeters(ElevatorConstants.topRotations),
+        true, // simulateGravity     
+        CustomConversions.elevatorRotationsToMeters(ElevatorConstants.bottomRotations) // startingHeightMeters
+    );
 
   // TalonFXSimState rightTalonFXSim;// = leaderTalon.getSimState();
 
@@ -65,53 +75,27 @@ public class ElevatorIOSim implements ElevatorIO {
     var talonFXSim = getTalonSimState();
     var talonSimModel = getTalonSimModel();
 
-    // Update simulation state
-    // elevatorSim.setInputVoltage(MathUtil.clamp(elevatorAppliedVolts, -12.0, 12.0));
-    // elevatorSim.update(0.02);
+    double circumference = 2.0 * Math.PI * ElevatorConstants.mechanismPulleyRadius;
 
-    // inputs.connected = true;
-    // inputs.positionRotations = talonFXSim.getPosition().getValue();
-    // inputs.velocityRotationsPerSec = talonFXSim.getVelocity().getValue();
-    // inputs.appliedVolts = talonFXSim.getSupplyVoltage().getValue();
-    // // -> should these be thru the simModel? theres no way to get these values from the
-    // TalonFXSimState class
-    // inputs.currentAmps = Math.abs(talonFXSim.getSupplyCurrent().getValueAsDouble());
-    // inputs.odometryTimestamps = new double[] {Timer.getFPGATimestamp()};
-    // inputs.odometryPositionsRotations = new double[] {inputs.positionRotations};
+    double pulleyRotations = talonSimModel.getPosition() / circumference;
+    double pulleyRPS = talonSimModel.getVelocity() / circumference;
 
     inputs.connected = true;
-    inputs.positionRotations = talonSimModel.getAngularPosition() / (Math.PI * 2); // convert radians -> rotations
-
-    // this is in RPS, is RPM better?
-    inputs.velocityRotationsPerSec =
-        talonSimModel.getAngularVelocity() / (Math.PI * 2); // convert radians/s -> rotations/s
-    // the interwebs says appliedVolts is the same as InputVoltage here, i hope it's right
-    inputs.appliedVolts = talonSimModel.getInputVoltage();
+    inputs.positionRotations = pulleyRotations;
+    inputs.velocityRotationsPerSec = pulleyRPS;
+    inputs.appliedVolts = talonSimModel.getInput(0);
     inputs.currentAmps = Math.abs(talonSimModel.getMotorCurrent());
     inputs.odometryTimestamps = new double[] {Timer.getTimestamp()};
     inputs.odometryPositionsRotations = new double[] {inputs.positionRotations};
-    //
-    // set the supply voltage of the TalonFX
 
     talonFXSim.setSupplyVoltage(RobotController.getBatteryVoltage());
-
-    // get the motor voltage of the TalonFX
     var motorVoltage = talonFXSim.getMotorVoltageMeasure().in(Volts);
 
-    // use the motor voltage to calculate new position and velocity
-    // using WPILib's DCMotorSim class for physics simulation
-    // TODO: add hardstops to non sim IO
-    // also is this a good way to do the voltage? idk
     talonSimModel.setInputVoltage(motorVoltage);
-    // }
     talonSimModel.update(0.020);
-    // apply the new rotor position and velocity to the TalonFX;
-    // note that this is rotor position/velocity (before gear ratio), but
-    // DCMotorSim returns mechanism position/velocity (after gear ratio)
-    talonFXSim.setRawRotorPosition(
-        talonSimModel.getAngularPosition() * (ElevatorConstants.gearRatio));
-    talonFXSim.setRotorVelocity(
-        talonSimModel.getAngularVelocity() * (ElevatorConstants.gearRatio));
+
+    talonFXSim.setRawRotorPosition(pulleyRotations * ElevatorConstants.gearRatio);
+    talonFXSim.setRotorVelocity(pulleyRPS * ElevatorConstants.gearRatio);
   }
 
   //   @Override
@@ -141,14 +125,12 @@ public class ElevatorIOSim implements ElevatorIO {
     return leaderTalon.getSimState();
   }
 
-  public DCMotorSim getTalonSimModel() {
+  public ElevatorSim getTalonSimModel() {
     return talonSimModel;
   }
 
   @Override
   public void updateConfig() {
-    leaderTalon.getConfigurator().apply(ElevatorConstants.talonFXConfigs);
+    leaderTalon.getConfigurator().apply(ElevatorConstants.talonFXConfigs.Slot0);
   }
 }
-// TODO: ask for help on the sim part, this IO structure isnt one im familiar
-// with and idk what is right/wrong

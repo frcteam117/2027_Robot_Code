@@ -65,6 +65,7 @@ public class Robot extends LoggedRobot {
     }
 
     // Start AdvantageKit logger
+    Logger.setTunablePrefix("/Tuning");
     Logger.start();
 
     // Instantiate our RobotContainer. This will perform all our button bindings,
@@ -102,7 +103,7 @@ public class Robot extends LoggedRobot {
   /** This autonomous runs the autonomous command selected by your {@link RobotContainer} class. */
   @Override
   public void autonomousStart() {
-    autonomousCommand = robotContainer.getAutonomousCommand();
+    // autonomousCommand = robotContainer.getAutonomousCommand();
 
     // schedule the autonomous command (example)
     if (autonomousCommand != null) {

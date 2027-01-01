@@ -49,7 +49,7 @@ public class ElevatorSubsystem {
   public void setNextPosition(double safeRotations) {
     double debugSafeRots = safeRotations;
     if (debugSafeRots < ElevatorConstants.bottomRotations) {
-      debugSafeRots = 0;
+      debugSafeRots = ElevatorConstants.bottomRotations;
     }
     if (debugSafeRots > ElevatorConstants.topRotations) {
       debugSafeRots = ElevatorConstants.topRotations;
