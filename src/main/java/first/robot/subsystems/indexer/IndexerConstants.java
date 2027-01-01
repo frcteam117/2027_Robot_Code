@@ -14,9 +14,9 @@ import first.robot.generated.TunerConstants;
 
 public class IndexerConstants {
   public static final CANBus kCANBus = TunerConstants.kCANBus1; // TODO: THIS MIGHT BE WRONG
-  public static final int CAN_ID = 67; // TODO: THIS IS WRONG
-  public static final double simMOI = 67; // TODO: THIS IS ALSO WRONG
-  public static final double gearRatio = 67; // TODO: ALSO WRONG BUT 67
+  public static final int CAN_ID = 62; // TODO: THIS IS WRONG
+  public static final double simMOI = 62; // TODO: THIS IS ALSO WRONG
+  public static final double gearRatio = 62; // TODO: ALSO WRONG BUT 67
 
   public static final TalonFXConfiguration talonFXConfigs = new TalonFXConfiguration();
   public static final CurrentLimitsConfigs currentLimits = new CurrentLimitsConfigs();

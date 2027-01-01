@@ -59,11 +59,6 @@ public class ArmIOSim implements ArmIO {
 
     // use the motor voltage to calculate new position and velocity
     // using WPILib's DCMotorSim class for physics simulation
-<<<<<<< HEAD
-    talonSimModel.setInputVoltage(motorVoltage);
-    // }
-    talonSimModel.update(0.020);
-=======
     // if (inputs.positionRotations > ArmConstants.topRotations) {
     //   inputs.positionRotations = ArmConstants.topRotations;
     //   talonSimModel.setInputVoltage(0);
@@ -75,7 +70,6 @@ public class ArmIOSim implements ArmIO {
     // }
     talonSimModel.setInputVoltage(motorVoltage.in(Volts));
     talonSimModel.update(0.020); // assume 20 ms loop time
->>>>>>> object-detection-and-soup-tuning
 
     // apply the new rotor position and velocity to the TalonFX;
     // note that this is rotor position/velocity (before gear ratio), but
